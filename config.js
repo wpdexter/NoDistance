@@ -5,7 +5,7 @@
 // ============================================================
 window.LOCKIT_CONFIG = {
   appName: "LockIt",
-  supabaseUrl: "https://YOUR-PROJECT-REF.supabase.co",
-  supabaseKey: "YOUR-PUBLISHABLE-OR-ANON-KEY",
-  vapidPublicKey: "YOUR-VAPID-PUBLIC-KEY",
+  supabaseUrl: "https://cbaeiphlsqvkiygivjyp.supabase.co",
+  supabaseKey: "sb_publishable_cm7azrW9tXx3srhC6D0HNA_wu_UWxqE",
+  vapidPublicKey: "BJgOOfSHI3AbZu8HBvGbDg99nmOr5Ny3CJN2MRpCchWQE8yuQSsbAktF5o-hNTVf2jCT-iE-mZeaCwevE9YT4_M",
 };
