@@ -32,7 +32,7 @@ export function renderSettings(ctx) {
     h("div", { class: "card" },
       h("button", { class: "btn danger", onclick: async () => { await forgetThisDevice(); await sb.auth.signOut(); } }, "Sign out"),
     ),
-    h("p", { class: "center small muted" }, `${cfg.appName || "NoDistance"} · made with 💗`),
+    h("p", { class: "center small muted" }, `${cfg.appName || "Closer"} · made with 💗`),
   ];
 }
 

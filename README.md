@@ -1,4 +1,4 @@
-# NoDistance 💗📸
+# Closer 💗📸
 
 A private app for two people in a long-distance relationship, starting with **LockIt** (a daily random photo moment), plus games to play together. It runs as a web app that you add to your iPhone's Home Screen, so it's free: no App Store and no developer account.
 

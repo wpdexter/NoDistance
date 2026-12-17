@@ -1,4 +1,4 @@
-# Setting up NoDistance
+# Setting up Closer
 
 Everything here is free. It takes about 30–40 minutes the first time, and you only do it once. Do it on your MacBook.
 
@@ -58,7 +58,7 @@ The code is already in your repository, **wpdexter/NoDistance**.
 1. Make the repository public: **Settings → General**, scroll to **Danger Zone → Change visibility → Make public**.
    Free GitHub accounts can only use Pages on public repositories. The code has no secrets in it. Your photos and messages live in Supabase, behind your logins.
 2. **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, pick **main** and **/ (root)**, then click **Save**.
-3. After a minute or two your app is live at **`https://wpdexter.github.io/NoDistance/`**. That's your **app address**.
+3. After a minute or two your app is live at **`https://wpdexter.github.io/NoDistance/`**. That's your **app address**. (The repository keeps its original name, so the address does too. That's fine: the app itself is called Closer.)
 
 ---
 
@@ -78,7 +78,7 @@ The code is already in your repository, **wpdexter/NoDistance**.
    | `VAPID_SUBJECT` | your app address: `https://wpdexter.github.io/NoDistance/` |
 
 6. Check it: open `https://YOUR-PROJECT-REF.supabase.co/functions/v1/api` in your browser. You should see
-   `{"ok":true,"hello":"NoDistance server is running"}` (or "LockIt server is running" if you deployed before the app was renamed).
+   `{"ok":true,"hello":"Closer server is running"}` (or an older name like "LockIt" or "NoDistance" if you deployed before the app was renamed; that's fine).
 
 *(Using the terminal instead? Run `npx supabase login`, then `npx supabase functions deploy api --no-verify-jwt --project-ref YOUR-PROJECT-REF`.)*
 
@@ -114,7 +114,7 @@ On **your** iPhone:
 
 1. Open your app address in **Safari**.
 2. Tap **Share**, then **Add to Home Screen**, then **Add**.
-3. Open **NoDistance from the Home Screen** (not from Safari) and create your account.
+3. Open **Closer from the Home Screen** (not from Safari) and create your account.
 4. Tap **Create our space**, then **Send the code** to her.
 
 On **her** iPhone: the same steps, but she taps **Join with a code** and types it in.
@@ -141,7 +141,7 @@ Nobody else can make an account after that. Even before you do this, strangers c
 Each of you, on your own phone:
 
 1. Install **Scriptable** from the App Store (free).
-2. In NoDistance, go to the **Us** tab and tap **Copy widget script**.
+2. In Closer, go to the **Us** tab and tap **Copy widget script**.
 3. In Scriptable, tap **+**, paste the script, and name it **LockIt** (tap the title at the top to rename it).
 4. Long-press your Home Screen and tap **Edit → Add Widget → Scriptable**. Pick a size, add it, then tap the widget and set **Script** to **LockIt**.
 
@@ -152,10 +152,10 @@ The widget shows your person's latest LockIt and refreshes about every 15 minute
 ## Troubleshooting
 
 **"Send me a test" says the server couldn't reach this phone.**
-Tap **Re-connect this phone**. Make sure you opened NoDistance from the Home Screen icon, not from Safari.
+Tap **Re-connect this phone**. Make sure you opened Closer from the Home Screen icon, not from Safari.
 
 **No notifications at all.**
-- Check **iPhone Settings → Notifications → NoDistance**: it must be allowed.
+- Check **iPhone Settings → Notifications → Closer**: it must be allowed.
 - Focus modes can hide them.
 - If the test returns an error mentioning VAPID, check that the four secrets in step 4 are spelled exactly right, and that the public key in `config.js` matches `VAPID_PUBLIC_KEY`.
 

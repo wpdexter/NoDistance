@@ -1,6 +1,6 @@
-// NoDistance service worker: shows notifications and keeps a copy of the app for flaky signal.
+// Closer service worker: shows notifications and keeps a copy of the app for flaky signal.
 // Files are always fetched fresh first, so updates show up the next time the app opens.
-const CACHE = "nodistance-v6";
+const CACHE = "closer-v7";
 const SHELL = [
   "./", "index.html", "config.js", "css/app.css", "vendor/supabase.js",
   "js/app.js", "js/api.js", "js/ui.js", "js/push.js",
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = { title: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(data.title || "NoDistance", {
+  e.waitUntil(self.registration.showNotification(data.title || "Closer", {
     body: data.body || "",
     tag: data.tag,
     icon: "icons/icon-192.png",

@@ -27,7 +27,7 @@ if ("serviceWorker" in navigator) {
 boot();
 
 async function boot() {
-  document.title = cfg.appName || "NoDistance";
+  document.title = cfg.appName || "Closer";
   if (!configured) return mount(app, renderSetupNeeded());
   const { data } = await sb.auth.getSession();
   state.session = data.session;
@@ -89,7 +89,7 @@ export function renderShell() {
 
   mount(app, h("div", { class: "shell" },
     h("header", { class: "topbar" },
-      h("div", { class: "brand" }, h("span", {}, cfg.appName || "NoDistance")),
+      h("div", { class: "brand" }, h("span", {}, cfg.appName || "Closer")),
       partnerChip,
     ),
     screenEl,

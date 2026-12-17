@@ -1,6 +1,6 @@
 {
-  "name": "NoDistance",
-  "short_name": "NoDistance",
+  "name": "Closer",
+  "short_name": "Closer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

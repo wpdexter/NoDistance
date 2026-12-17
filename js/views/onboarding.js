@@ -67,7 +67,7 @@ export function renderAuth() {
 
   return h("div", { class: "onb" },
     h("div", { class: "hero" }, "💗📸"),
-    h("h1", {}, cfg.appName || "NoDistance"),
+    h("h1", {}, cfg.appName || "Closer"),
     h("p", { class: "muted" }, "Little moments, wherever you both are."),
     installHint(),
     h("div", { class: "stack" },
@@ -122,7 +122,7 @@ export function inviteCard() {
   const c = state.couple;
   const share = h("button", { class: "btn" }, "Send the code");
   share.onclick = async () => {
-    const text = `Join me on ${cfg.appName || "NoDistance"} 💗 Open ${location.origin + location.pathname} and use code ${c.invite_code}`;
+    const text = `Join me on ${cfg.appName || "Closer"} 💗 Open ${location.origin + location.pathname} and use code ${c.invite_code}`;
     try {
       if (navigator.share) await navigator.share({ text });
       else { await navigator.clipboard.writeText(text); toast("Copied!"); }
