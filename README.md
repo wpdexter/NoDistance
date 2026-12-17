@@ -1,0 +1,32 @@
+# NoDistance 💗📸
+
+A private app for two people in a long-distance relationship, starting with **LockIt** (a daily random photo moment), with games to come. It runs as a web app that you add to your iPhone's Home Screen, so it's free: no App Store and no developer account.
+
+**First-time setup: see [SETUP.md](SETUP.md).**
+
+## What's in it (stage 1)
+
+- **LockIt**: once a day, at a random secret time, you both get a notification. Each of you has a few minutes to snap what you're doing. Photos taken in time get the ⚡ on-time badge. You can also send one any time.
+- **Memories**: every LockIt from both of you, day by day.
+- **Reactions and nudges**: react to their photo, or send a "💗 thinking of you" notification.
+- **Time zones**: shows their local time, and picks LockIt times when you're both awake.
+- **Home Screen widget**: their latest photo, through the free Scriptable app.
+
+## Coming next
+
+Daily Word, Word Search, Mini Crossword, Quiz Battle, Pool.
+
+## How it's built
+
+| Part | What |
+|---|---|
+| `index.html`, `js/`, `css/` | The app: plain JavaScript modules, no build step |
+| `sw.js`, `manifest.webmanifest` | Lets it install like an app and receive notifications |
+| `config.js` | Your Supabase address and public keys (safe to publish) |
+| `supabase/schema.sql` | Database tables and privacy rules |
+| `supabase/functions/api/index.ts` | Server: daily random timer, notifications, widget feed |
+| `supabase/cron.sql` | Runs the timer every 5 minutes |
+| `tools/keys.html` | Makes your notification keys in your browser |
+| `vendor/supabase.js` | Supabase JS client v2.120.1 (MIT) |
+
+Hosted free on GitHub Pages, with a free Supabase project behind it.

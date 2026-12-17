@@ -1,0 +1,128 @@
+import { sb, configured, state, loadAll, cfg } from "./api.js";
+import { h, mount, toast, clock } from "./ui.js";
+import { syncSubscription } from "./push.js";
+import { renderSetupNeeded, renderAuth, renderPair } from "./views/onboarding.js";
+import { renderLockIt } from "./views/lockit.js";
+import { renderSettings } from "./views/settings.js";
+import { renderGames } from "./views/games.js";
+import { openCamera } from "./views/camera.js";
+
+const app = document.getElementById("app");
+const TABS = [
+  { id: "lockit", label: "LockIt", ico: "📸", render: renderLockIt },
+  { id: "games", label: "Games", ico: "🎲", render: renderGames },
+  { id: "us", label: "Us", ico: "💗", render: renderSettings },
+];
+let tab = "lockit";
+let channel = null;
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW", e));
+  // A notification was tapped while the app was already open.
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data?.type === "open") handleDeepLink(new URL(e.data.url));
+  });
+}
+
+boot();
+
+async function boot() {
+  document.title = cfg.appName || "LockIt";
+  if (!configured) return mount(app, renderSetupNeeded());
+  const { data } = await sb.auth.getSession();
+  state.session = data.session;
+  sb.auth.onAuthStateChange((event, session) => {
+    const changedUser = session?.user?.id !== state.session?.user?.id;
+    state.session = session;
+    if (event === "SIGNED_OUT" || changedUser) route();
+  });
+  await route();
+
+  // Refresh whenever the app comes back to the foreground.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && state.me?.couple_id) refresh();
+  });
+}
+
+/** Decide which screen to show: sign in → pair → main app. */
+export async function route() {
+  if (!state.session) { unsubscribeLive(); return mount(app, renderAuth()); }
+  try {
+    await loadAll();
+  } catch (e) {
+    console.error(e);
+    return mount(app, h("div", { class: "onb" },
+      h("div", { class: "hero" }, "😵"),
+      h("h1", {}, "Couldn't load"),
+      h("p", { class: "muted" }, String(e.message || e)),
+      h("button", { class: "btn", onclick: () => route() }, "Try again"),
+      h("button", { class: "btn ghost", onclick: () => sb.auth.signOut() }, "Sign out"),
+    ));
+  }
+  if (!state.me?.couple_id) { unsubscribeLive(); return mount(app, renderPair()); }
+  subscribeLive();
+  syncSubscription();
+  renderShell();
+  handleDeepLink(new URL(location.href));
+}
+
+let refreshing = null;
+export function refresh() {
+  if (refreshing) return refreshing;
+  refreshing = loadAll()
+    .then(() => renderShell())
+    .catch((e) => console.warn("refresh", e))
+    .finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+let screenEl = null;
+export function renderShell() {
+  const p = state.partner;
+  const partnerChip = p
+    ? h("div", { class: "chip" }, h("span", { class: "dot" }), `${p.display_name} · ${clock(Date.now(), p.tz)}`)
+    : h("div", { class: "chip" }, "Waiting for your person…");
+  const scrollTop = screenEl?.scrollTop || 0;
+  screenEl = h("main", { class: "screen" });
+  const current = TABS.find((t) => t.id === tab);
+  mount(screenEl, current.render({ rerender: renderShell, refresh, openCamera: startCamera }));
+
+  mount(app, h("div", { class: "shell" },
+    h("header", { class: "topbar" },
+      h("div", { class: "brand" }, h("span", {}, cfg.appName || "LockIt")),
+      partnerChip,
+    ),
+    screenEl,
+    h("nav", { class: "tabbar" }, TABS.map((t) =>
+      h("button", { class: "tab" + (t.id === tab ? " on" : ""), onclick: () => { tab = t.id; screenEl = null; renderShell(); } },
+        h("span", { class: "ico" }, t.ico), t.label),
+    )),
+  ));
+  if (screenEl && current.id === tab) screenEl.scrollTop = scrollTop;
+}
+
+function startCamera() {
+  openCamera({ onSent: () => { tab = "lockit"; renderShell(); toast("Sent 💌"); } });
+}
+
+function handleDeepLink(url) {
+  if (url.searchParams.get("lockit") === "now") {
+    history.replaceState(null, "", location.pathname);
+    if (state.me?.couple_id) {
+      tab = "lockit";
+      refresh().then(() => startCamera());
+    }
+  }
+}
+
+function subscribeLive() {
+  if (channel || !state.me?.couple_id) return;
+  const cid = state.me.couple_id;
+  channel = sb.channel("couple-" + cid)
+    .on("postgres_changes", { event: "*", schema: "public", table: "lockit_photos", filter: `couple_id=eq.${cid}` }, () => refresh())
+    .on("postgres_changes", { event: "*", schema: "public", table: "profiles", filter: `couple_id=eq.${cid}` }, () => refresh())
+    .subscribe();
+}
+function unsubscribeLive() {
+  if (channel) { sb.removeChannel(channel); channel = null; }
+}

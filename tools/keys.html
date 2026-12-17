@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LockIt — make your keys</title>
+  <style>
+    body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; color: #2a1a24; background: #fff6f1; }
+    h1 { letter-spacing: -0.02em; }
+    .k { background: white; border-radius: 14px; padding: 14px 16px; margin: 14px 0; box-shadow: 0 4px 16px rgba(120,40,60,.08); }
+    .k b { display: block; margin-bottom: 4px; }
+    code { display: block; word-break: break-all; font-size: 13px; background: #fdeee8; padding: 10px; border-radius: 8px; user-select: all; }
+    .where { font-size: 13px; color: #8a7480; margin-top: 6px; }
+    button { font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 12px; border: 0; color: white; background: linear-gradient(135deg, #ff4f79, #ff8a5b); cursor: pointer; }
+    .warn { background: #ffe1e8; padding: 12px 14px; border-radius: 12px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>🔑 Make your LockIt keys</h1>
+  <p>Open this page on your MacBook. It makes the keys right here in your browser; nothing is sent anywhere. Do it <b>once</b>: if you make new keys later, both phones have to turn notifications on again.</p>
+  <button id="go">Generate keys</button>
+  <div id="out"></div>
+  <script>
+    const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const row = (name, value, where) => `<div class="k"><b>${name}</b><code>${value}</code><div class="where">${where}</div></div>`;
+    document.getElementById("go").onclick = async () => {
+      const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      const pub = b64u(await crypto.subtle.exportKey("raw", kp.publicKey));
+      const priv = (await crypto.subtle.exportKey("jwk", kp.privateKey)).d;
+      const cron = b64u(crypto.getRandomValues(new Uint8Array(24)));
+      document.getElementById("out").innerHTML =
+        `<p class="warn">Copy these somewhere safe (like a note on your Mac) before closing this page.</p>` +
+        row("VAPID_PUBLIC_KEY", pub, "Goes in <b>config.js</b> (vapidPublicKey) <b>and</b> in Supabase → Edge Functions → Secrets.") +
+        row("VAPID_PRIVATE_KEY", priv, "Secret! Only in Supabase → Edge Functions → Secrets. Never in config.js or GitHub.") +
+        row("CRON_SECRET", cron, "Secret! In Supabase → Edge Functions → Secrets <b>and</b> in cron.sql when you run it.");
+    };
+  </script>
+</body>
+</html>
