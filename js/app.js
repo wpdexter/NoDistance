@@ -4,7 +4,7 @@ import { syncSubscription } from "./push.js";
 import { renderSetupNeeded, renderAuth, renderPair } from "./views/onboarding.js";
 import { renderLockIt } from "./views/lockit.js";
 import { renderSettings } from "./views/settings.js";
-import { renderGames } from "./views/games.js";
+import { renderGames, openGame } from "./views/games.js";
 import { openCamera } from "./views/camera.js";
 
 const app = document.getElementById("app");
@@ -106,6 +106,16 @@ function startCamera() {
 }
 
 function handleDeepLink(url) {
+  const game = url.searchParams.get("game");
+  if (game) {
+    history.replaceState(null, "", location.pathname);
+    if (state.me?.couple_id) {
+      tab = "games";
+      renderShell();
+      openGame(game, { rerender: renderShell });
+    }
+    return;
+  }
   if (url.searchParams.get("lockit") === "now") {
     history.replaceState(null, "", location.pathname);
     if (state.me?.couple_id) {

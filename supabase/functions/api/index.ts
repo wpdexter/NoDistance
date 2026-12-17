@@ -190,6 +190,19 @@ async function notify(req: Request) {
   if (body.type === "nudge") {
     msg = { title: `💗 ${me.display_name} is thinking of you`, body: "", url: "./", tag: "nudge" };
   }
+  // Games compose their own text ("your turn", "got it in 3"…). Only ever sent to your partner,
+  // and links can only point inside the app.
+  if (body.type === "game") {
+    const title = String(body.title ?? "").slice(0, 80).trim();
+    if (!title) throw new Error("Missing title");
+    const url = typeof body.url === "string" && /^\.\/(\?[\w=&-]*)?$/.test(body.url) ? body.url : "./";
+    msg = {
+      title,
+      body: String(body.body ?? "").slice(0, 160),
+      url,
+      tag: String(body.tag ?? "game").replace(/[^\w-]/g, "").slice(0, 40) || "game",
+    };
+  }
   if (!msg) throw new Error("Nothing to send");
   return { ok: true, sent: await sendToUser(partner.id, msg) };
 }

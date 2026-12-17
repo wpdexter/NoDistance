@@ -12,9 +12,10 @@ A private app for two people in a long-distance relationship, starting with **Lo
 - **Time zones**: shows their local time, and picks LockIt times when you're both awake.
 - **Home Screen widget**: their latest photo, through the free Scriptable app.
 
-## Coming next
+## Games
 
-Daily Word, Word Search, Mini Crossword, Quiz Battle, Pool.
+- **Daily Word**: the same 5-letter word for both of you each day, in six tries. You can't see their guesses until you've finished, then you compare: head-to-head record, streaks and the spread of your scores.
+- **Coming next:** Word Search, Quiz Battle, Mini Crossword, Pool.
 
 ## How it's built
 
@@ -27,6 +28,8 @@ Daily Word, Word Search, Mini Crossword, Quiz Battle, Pool.
 | `supabase/functions/api/index.ts` | Server: daily random timer, notifications, widget feed |
 | `supabase/cron.sql` | Runs the timer every 5 minutes |
 | `tools/keys.html` | Makes your notification keys in your browser |
+| `js/games/` | The games. Word lists are from SCOWL by Kevin Atkinson (license in `vendor/scowl.LICENSE`) |
+| `supabase/daily-word.sql` | Daily Word's table and its no-spoilers rule |
 | `vendor/supabase.js` | Supabase JS client v2.120.1 (MIT) |
 
 Hosted free on GitHub Pages, with a free Supabase project behind it.

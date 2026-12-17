@@ -1,17 +1,45 @@
-import { h } from "../ui.js";
+import { state } from "../api.js";
+import { h, mount } from "../ui.js";
 
-const GAMES = [
-  { emoji: "🟩", name: "Daily Word", about: "Same 5-letter word for both of you each day. Compare scores." },
+const SOON = [
   { emoji: "🔎", name: "Word Search", about: "Grids made from your own words: places, inside jokes, pet names." },
-  { emoji: "🧩", name: "Mini Crossword", about: "A small daily crossword you can race each other on." },
   { emoji: "⚡", name: "Quiz Battle", about: "Live timed quizzes head-to-head, plus “how well do you know me?”" },
+  { emoji: "🧩", name: "Mini Crossword", about: "A small daily crossword you can race each other on." },
   { emoji: "🎱", name: "Pool", about: "Turn-based 8-ball. Take your shot, they get a notification." },
 ];
 
-export function renderGames() {
+export function openGame(name, ctx) {
+  if (name === "word") {
+    import("../games/daily-word.js").then((m) => m.openDailyWord({ onClose: () => ctx.rerender() }));
+  }
+}
+
+export function renderGames(ctx) {
+  const wordStatus = h("div", { class: "muted small" }, "Same word for both of you, every day.");
+  const wordTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("word", ctx) },
+    h("div", { class: "emoji" }, "🟪"),
+    h("div", {},
+      h("div", { class: "row between" }, h("h3", {}, "Daily Word"), h("span", { class: "play" }, "PLAY")),
+      wordStatus,
+    ),
+  );
+  // Fill in today's status without holding up the screen.
+  import("../games/daily-word.js").then(async (m) => {
+    const date = m.todayStr();
+    const { mine, theirs } = await m.loadWordGames();
+    const me = mine.find((g) => g.game_date === date);
+    const them = theirs.find((g) => g.game_date === date);
+    const name = state.partner?.display_name;
+    const mineText = !me?.guesses?.length ? "Today's word is waiting" : me.finished ? (me.solved ? `You got it in ${me.guesses.length} ✓` : "You didn't get it today") : `You're on guess ${me.guesses.length + 1}`;
+    const theirText = !name ? "" : !them?.n_guesses ? ` · ${name} hasn't played` : them.finished ? (them.solved ? ` · ${name}: ${them.n_guesses} ✓` : ` · ${name}: ✗`) : ` · ${name} is playing`;
+    mount(wordStatus, mineText + theirText);
+  }).catch(() => {});
+
   return [
-    h("div", { class: "section-title" }, "Games"),
-    GAMES.map((g) => h("div", { class: "card game-tile" },
+    h("div", { class: "section-title" }, "Play now"),
+    wordTile,
+    h("div", { class: "section-title" }, "Coming soon"),
+    SOON.map((g) => h("div", { class: "card game-tile" },
       h("div", { class: "emoji" }, g.emoji),
       h("div", {},
         h("div", { class: "row between" }, h("h3", {}, g.name), h("span", { class: "soon" }, "SOON")),

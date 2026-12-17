@@ -21,6 +21,7 @@ You'll make three things:
 1. Left sidebar → **SQL Editor** → **New query**.
 2. Open `supabase/schema.sql` from this project, copy all of it, paste it in, and click **Run**.
    You should see "Success. No rows returned".
+3. Do the same with `supabase/daily-word.sql` (the Daily Word game).
 
 ### 1b. Turn off email confirmation
 
@@ -172,3 +173,13 @@ Re-check the URL and key in `config.js`, and that `schema.sql` ran without error
 
 **The Supabase project got paused.**
 Free projects pause after about a week with no use. Daily use keeps it awake. If it does pause, click **Restore** in the dashboard. Your data is kept.
+
+---
+
+## Adding a new feature later
+
+When a new feature arrives (like a new game), its notes will say if you need to:
+- **run a new `.sql` file** from the `supabase` folder in the SQL Editor, and/or
+- **redeploy the server function**: Edge Functions → **api** → **Code**, replace everything with the new `supabase/functions/api/index.ts`, and click **Deploy**. Your secrets and settings stay as they are.
+
+Everything else updates on its own, because the app reloads from GitHub Pages.
