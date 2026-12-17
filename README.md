@@ -18,7 +18,8 @@ A private app for two people in a long-distance relationship, starting with **Lo
 - **Quiz Battle**: 10 timed questions, with more points for faster right answers. Play live (you go in lockstep and see each other's picks after every question), or one of you plays now and the other plays later. There are 140 trivia questions across 7 categories.
 - **How well do you know me?**: answer 10 this-or-that questions about yourself, then your person guesses your answers against the clock.
 - **Doodle Guess**: pick something to draw (or your own idea) and you get 90 seconds. Your person watches live and types guesses, or guesses later from a replay. Faster guesses score more, letters are revealed as hints, and every drawing ends up in your gallery.
-- **Coming next:** Pool, Word Search, Mini Crossword.
+- **Pool**: 8-ball, one shot at a time. Drag to aim, pull the cue to set the power, add follow or draw. Your person gets a notification, watches your shot played back, then takes theirs. If you're both in the game you see each other aim live. Usual rules: claim solids or stripes, fouls give ball in hand, and you call the pocket for the 8.
+- **Coming next:** Word Search, Mini Crossword.
 
 ## How it's built
 
@@ -34,6 +35,7 @@ A private app for two people in a long-distance relationship, starting with **Lo
 | `js/games/` | The games. Word lists are from SCOWL by Kevin Atkinson (license in `vendor/scowl.LICENSE`) |
 | `supabase/daily-word.sql` | Daily Word's table and its no-spoilers rule |
 | `supabase/quiz.sql` | Quiz Battle: rounds, server-side scoring, and answers you can only see after giving yours |
+| `supabase/pool.sql` | Pool: games and every shot, so the other person can watch it back; only whoever's turn it is can shoot |
 | `supabase/doodle.sql` | Doodle Guess: drawings, a word the guesser can't read until it's over, server-checked guesses and hints |
 | `vendor/supabase.js` | Supabase JS client v2.120.1 (MIT) |
 
