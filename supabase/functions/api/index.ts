@@ -1,5 +1,5 @@
 // ============================================================
-//  LockIt — server function (Supabase Edge Function named "api")
+//  NoDistance — server function (Supabase Edge Function named "api")
 //
 //  Routes:
 //    POST /api/tick     – run every 5 min by a cron job: schedules each day's random
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     }
     if (route === "notify") return json(await notify(req));
     if (route === "widget") return json(await widget(new URL(req.url).searchParams.get("token") ?? ""));
-    return json({ ok: true, hello: "LockIt server is running" });
+    return json({ ok: true, hello: "NoDistance server is running" });
   } catch (e) {
     console.error(e);
     return json({ error: String((e as Error)?.message ?? e) }, 400);

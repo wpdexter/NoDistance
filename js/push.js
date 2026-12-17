@@ -3,7 +3,7 @@ import { sb, cfg, uid } from "./api.js";
 import { isIOS, isStandalone } from "./ui.js";
 
 export function pushSupport() {
-  if (isIOS && !isStandalone()) return { ok: false, why: "Add LockIt to your Home Screen first, then open it from there." };
+  if (isIOS && !isStandalone()) return { ok: false, why: "Add NoDistance to your Home Screen first, then open it from there." };
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     return { ok: false, why: "This browser can't do notifications. On iPhone you need iOS 16.4 or newer." };
   }
@@ -15,7 +15,7 @@ export async function pushStatus() {
   const s = pushSupport();
   if (!s.ok) return { on: false, ...s };
   if (Notification.permission === "denied") {
-    return { on: false, ok: false, why: "Notifications are blocked. Turn them on in iPhone Settings → Notifications → LockIt." };
+    return { on: false, ok: false, why: "Notifications are blocked. Turn them on in iPhone Settings → Notifications → NoDistance." };
   }
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();

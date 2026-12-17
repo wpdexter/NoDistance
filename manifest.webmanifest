@@ -1,6 +1,6 @@
 {
-  "name": "LockIt",
-  "short_name": "LockIt",
+  "name": "NoDistance",
+  "short_name": "NoDistance",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

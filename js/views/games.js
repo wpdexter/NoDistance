@@ -2,9 +2,9 @@ import { state } from "../api.js";
 import { h, mount } from "../ui.js";
 
 const SOON = [
+  { emoji: "🎱", name: "Pool", about: "Turn-based 8-ball. Take your shot, they get a notification." },
   { emoji: "🔎", name: "Word Search", about: "Grids made from your own words: places, inside jokes, pet names." },
   { emoji: "🧩", name: "Mini Crossword", about: "A small daily crossword you can race each other on." },
-  { emoji: "🎱", name: "Pool", about: "Turn-based 8-ball. Take your shot, they get a notification." },
 ];
 
 export function openGame(name, ctx, params = {}) {
@@ -13,6 +13,9 @@ export function openGame(name, ctx, params = {}) {
   }
   if (name === "quiz") {
     import("../games/quiz.js").then((m) => m.openQuiz({ roundId: params.round, onClose: () => ctx.rerender() }));
+  }
+  if (name === "doodle") {
+    import("../games/doodle.js").then((m) => m.openDoodle({ doodleId: params.round, onClose: () => ctx.rerender() }));
   }
 }
 
@@ -45,10 +48,19 @@ export function renderGames(ctx) {
     ),
   );
 
+  const doodleTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("doodle", ctx) },
+    h("div", { class: "emoji" }, "🎨"),
+    h("div", {},
+      h("div", { class: "row between" }, h("h3", {}, "Doodle Guess"), h("span", { class: "play" }, "PLAY")),
+      h("div", { class: "muted small" }, "One of you draws, the other guesses. Watch live or guess from a replay."),
+    ),
+  );
+
   return [
     h("div", { class: "section-title" }, "Play now"),
     wordTile,
     quizTile,
+    doodleTile,
     h("div", { class: "section-title" }, "Coming soon"),
     SOON.map((g) => h("div", { class: "card game-tile" },
       h("div", { class: "emoji" }, g.emoji),
