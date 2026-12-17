@@ -225,6 +225,25 @@ revoke update on public.couples from authenticated, anon;
 grant  update (window_start, window_end, response_minutes, tz) on public.couples to authenticated;
 revoke update on public.lockit_photos from authenticated, anon;
 
+-- ---------- Access grants ----------
+-- Newer Supabase projects don't give these roles access to new tables automatically,
+-- so spell it out. Row level security (above) still decides which rows each person sees.
+
+grant usage on schema public to authenticated, service_role;
+
+grant all on all tables in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
+grant select on public.couples, public.profiles, public.lockit_prompts to authenticated;
+grant select, insert, delete on public.lockit_photos to authenticated;
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+
+grant execute on function public.my_couple_id()               to authenticated;
+grant execute on function public.create_couple(text)          to authenticated;
+grant execute on function public.join_couple(text)            to authenticated;
+grant execute on function public.react_to_photo(uuid, text)   to authenticated;
+grant execute on function public.my_widget_token(boolean)     to authenticated;
+
 -- ---------- Photo storage ----------
 
 insert into storage.buckets (id, name, public)
