@@ -3,8 +3,11 @@ import { h, mount, busy, toast } from "../ui.js";
 
 const MAX_SIDE = 1280; // plenty for a phone screen, small enough for the widget to load fast
 
-/** Full-screen camera: take → preview → caption → send. */
-export function openCamera({ onSent }) {
+/**
+ * Full-screen camera: take → preview → caption → send.
+ * By default it posts a LockIt. Games can pass their own `send(blob, caption)` and a `banner` to show on top.
+ */
+export function openCamera({ onSent, send: sendPhoto, banner } = {}) {
   let facing = "user";
   let stream = null;
   let blob = null;
@@ -39,6 +42,7 @@ export function openCamera({ onSent }) {
   }
 
   function liveTimer() {
+    if (banner) return h("div", { class: "cam-timer cam-banner" }, banner);
     const live = livePrompt();
     if (!live) return null;
     const el = h("div", { class: "cam-timer" });
@@ -90,7 +94,7 @@ export function openCamera({ onSent }) {
     send.onclick = () => busy(send, async () => {
       send.textContent = "Sending…";
       try {
-        await postPhoto(blob, caption.value.trim());
+        await (sendPhoto ? sendPhoto(blob, caption.value.trim()) : postPhoto(blob, caption.value.trim()));
         close();
         onSent?.();
       } finally { send.textContent = "Send 💌"; }

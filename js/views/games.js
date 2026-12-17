@@ -13,6 +13,9 @@ export function openGame(name, ctx, params = {}) {
   if (name === "quiz") {
     import("../games/quiz.js").then((m) => m.openQuiz({ roundId: params.round, onClose: () => ctx.rerender() }));
   }
+  if (name === "snap") {
+    import("../games/snaps.js").then((m) => m.openSnaps({ onClose: () => ctx.rerender() }));
+  }
   if (name === "pool") {
     import("../games/pool.js").then((m) => m.openPool({ gameId: params.round, onClose: () => ctx.rerender() }));
   }
@@ -66,8 +69,27 @@ export function renderGames(ctx) {
     ),
   );
 
+  const snapStatus = h("div", { class: "muted small" }, "One theme a day. Theirs unlocks once you've both posted.");
+  const snapTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("snap", ctx) },
+    h("div", { class: "emoji" }, "📷"),
+    h("div", {},
+      h("div", { class: "row between" }, h("h3", {}, "Daily Snap"), h("span", { class: "play" }, "PLAY")),
+      snapStatus,
+    ),
+  );
+  import("../games/snaps.js").then(async (m) => {
+    const d = await m.loadSnaps(3);
+    const t = d.byDate.get(d.today) || {};
+    const name = state.partner?.display_name;
+    const theme = m.themeFor(state.me.couple_id, d.today);
+    const mine = t.me ? "You've posted" : `Today: “${theme}”`;
+    const theirs = !name ? "" : d.theyDidToday ? (t.me ? ` · ${name} too 💞` : ` · ${name} has posted 🔒`) : ` · ${name} hasn't yet`;
+    mount(snapStatus, mine + theirs + (d.streak ? ` · 🔥${d.streak}` : ""));
+  }).catch(() => {});
+
   return [
     h("div", { class: "section-title" }, "Play now"),
+    snapTile,
     wordTile,
     quizTile,
     doodleTile,
