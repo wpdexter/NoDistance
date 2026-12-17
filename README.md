@@ -15,7 +15,9 @@ A private app for two people in a long-distance relationship, starting with **Lo
 ## Games
 
 - **Daily Word**: the same 5-letter word for both of you each day, in six tries. You can't see their guesses until you've finished, then you compare: head-to-head record, streaks and the spread of your scores.
-- **Coming next:** Word Search, Quiz Battle, Mini Crossword, Pool.
+- **Quiz Battle**: 10 timed questions, with more points for faster right answers. Play live (you go in lockstep and see each other's picks after every question), or one of you plays now and the other plays later. There are 140 trivia questions across 7 categories.
+- **How well do you know me?**: answer 10 this-or-that questions about yourself, then your person guesses your answers against the clock.
+- **Coming next:** Word Search, Mini Crossword, Pool.
 
 ## How it's built
 
@@ -30,6 +32,7 @@ A private app for two people in a long-distance relationship, starting with **Lo
 | `tools/keys.html` | Makes your notification keys in your browser |
 | `js/games/` | The games. Word lists are from SCOWL by Kevin Atkinson (license in `vendor/scowl.LICENSE`) |
 | `supabase/daily-word.sql` | Daily Word's table and its no-spoilers rule |
+| `supabase/quiz.sql` | Quiz Battle: rounds, server-side scoring, and answers you can only see after giving yours |
 | `vendor/supabase.js` | Supabase JS client v2.120.1 (MIT) |
 
 Hosted free on GitHub Pages, with a free Supabase project behind it.

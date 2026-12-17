@@ -112,7 +112,7 @@ function handleDeepLink(url) {
     if (state.me?.couple_id) {
       tab = "games";
       renderShell();
-      openGame(game, { rerender: renderShell });
+      openGame(game, { rerender: renderShell }, { round: url.searchParams.get("round") || undefined });
     }
     return;
   }

@@ -21,7 +21,7 @@ You'll make three things:
 1. Left sidebar → **SQL Editor** → **New query**.
 2. Open `supabase/schema.sql` from this project, copy all of it, paste it in, and click **Run**.
    You should see "Success. No rows returned".
-3. Do the same with `supabase/daily-word.sql` (the Daily Word game).
+3. Do the same with `supabase/daily-word.sql` (Daily Word) and `supabase/quiz.sql` (Quiz Battle).
 
 ### 1b. Turn off email confirmation
 
