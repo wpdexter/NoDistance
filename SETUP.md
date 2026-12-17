@@ -52,12 +52,12 @@ Only do this once. If you make new keys later, both phones have to turn notifica
 
 ## 3. Put the app on GitHub Pages
 
-> Free GitHub accounts can only use Pages on a **public** repository. That's fine: the code has no secrets in it, and your photos and messages are stored in Supabase behind your logins, not on GitHub.
-> If you'd rather keep the code private, Cloudflare Pages and Netlify both host private repositories for free.
+The code is already in your repository, **wpdexter/NoDistance**.
 
-1. Create a repository called `lockit` on GitHub and upload this folder to it.
-2. In the repository, go to **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, pick **main** and **/ (root)**, then click **Save**.
-3. After a minute your app is live at **`https://YOUR-GITHUB-NAME.github.io/lockit/`**. That's your **app address**.
+1. Make the repository public: **Settings → General**, scroll to **Danger Zone → Change visibility → Make public**.
+   Free GitHub accounts can only use Pages on public repositories. The code has no secrets in it. Your photos and messages live in Supabase, behind your logins.
+2. **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, pick **main** and **/ (root)**, then click **Save**.
+3. After a minute or two your app is live at **`https://wpdexter.github.io/NoDistance/`**. That's your **app address**.
 
 ---
 
@@ -74,7 +74,7 @@ Only do this once. If you make new keys later, both phones have to turn notifica
    | `VAPID_PUBLIC_KEY` | from step 2 |
    | `VAPID_PRIVATE_KEY` | from step 2 |
    | `CRON_SECRET` | from step 2 |
-   | `VAPID_SUBJECT` | your app address, e.g. `https://yourname.github.io/lockit/` |
+   | `VAPID_SUBJECT` | your app address: `https://wpdexter.github.io/NoDistance/` |
 
 6. Check it: open `https://YOUR-PROJECT-REF.supabase.co/functions/v1/api` in your browser. You should see
    `{"ok":true,"hello":"LockIt server is running"}`.
