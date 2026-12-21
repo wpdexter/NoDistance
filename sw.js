@@ -1,10 +1,10 @@
 // Closer service worker: shows notifications and keeps a copy of the app for flaky signal.
 // Files are always fetched fresh first, so updates show up the next time the app opens.
-const CACHE = "closer-v7";
+const CACHE = "closer-v8";
 const SHELL = [
   "./", "index.html", "config.js", "css/app.css", "vendor/supabase.js",
-  "js/app.js", "js/api.js", "js/ui.js", "js/push.js",
-  "js/views/onboarding.js", "js/views/lockit.js", "js/views/camera.js", "js/views/settings.js", "js/views/games.js",
+  "js/app.js", "js/api.js", "js/ui.js", "js/push.js", "js/inbox.js",
+  "js/views/onboarding.js", "js/views/home.js", "js/views/lockit.js", "js/views/camera.js", "js/views/settings.js", "js/views/games.js",
   "js/games/daily-word.js", "js/games/word-lists.js", "js/games/quiz.js", "js/games/quiz-bank.js",
   "js/games/doodle.js", "js/games/doodle-words.js", "js/games/pool.js", "js/games/pool-physics.js", "js/games/snaps.js", "js/games/snap-themes.js",
   "icons/icon-192.png",
@@ -39,13 +39,22 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = { title: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(data.title || "Closer", {
-    body: data.body || "",
-    tag: data.tag,
-    icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png",
-    data: { url: data.url || "./" },
-  }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(data.title || "Closer", {
+      body: data.body || "",
+      tag: data.tag,
+      icon: "icons/icon-192.png",
+      badge: "icons/icon-192.png",
+      data: { url: data.url || "./" },
+    }),
+    // The red number on the app icon: how many things are waiting for you.
+    typeof data.badge === "number" && self.navigator.setAppBadge
+      ? (data.badge ? self.navigator.setAppBadge(data.badge) : self.navigator.clearAppBadge()).catch(() => {})
+      : null,
+    // If the app is open, let it refresh what's waiting.
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then((wins) => wins.forEach((w) => w.postMessage({ type: "push" }))),
+  ]));
 });
 
 self.addEventListener("notificationclick", (e) => {

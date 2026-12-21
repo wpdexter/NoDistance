@@ -1,7 +1,8 @@
-import { sb, state, uid, cfg, notify } from "../api.js";
+import { sb, state, uid, cfg, notify, live } from "../api.js";
 import { h, mount, busy, toast, clock, hourLabel } from "../ui.js";
 import { pushStatus, enablePush, forgetThisDevice } from "../push.js";
 import { inviteCard } from "./onboarding.js";
+import { closedCard } from "./home.js";
 
 export function renderSettings(ctx) {
   const { me, partner, couple } = state;
@@ -17,7 +18,7 @@ export function renderSettings(ctx) {
             h("div", {}, h("div", { class: "small muted" }, "Your person"), h("b", {}, partner.display_name), h("div", { class: "small muted" }, `${clock(Date.now(), partner.tz)} · ${partner.tz}`)))
         : null,
     ),
-    partner ? null : inviteCard(),
+    partner ? null : couple.closed_at ? closedCard(ctx) : inviteCard(),
 
     h("div", { class: "section-title" }, "Notifications"),
     notificationsCard(),
@@ -29,11 +30,28 @@ export function renderSettings(ctx) {
     widgetCard(),
 
     h("div", { class: "section-title" }, "Account"),
-    h("div", { class: "card" },
+    h("div", { class: "card stack" },
       h("button", { class: "btn danger", onclick: async () => { await forgetThisDevice(); await sb.auth.signOut(); } }, "Sign out"),
+      couple.closed_at ? null : leaveButton(ctx, partner),
     ),
     h("p", { class: "center small muted" }, `${cfg.appName || "Closer"} · made with 💗`),
   ];
+}
+
+function leaveButton(ctx, partner) {
+  const btn = h("button", { class: "btn ghost danger-text" }, partner ? `Leave ${partner.display_name}` : "Join someone else's code instead");
+  btn.onclick = () => busy(btn, async () => {
+    const ask = partner
+      ? `Leave ${partner.display_name}?\n\nEverything you made together (photos, snaps, games) stays with ${partner.display_name}, and you won't be able to see it any more. You can then pair with someone new.\n\nThis can't be undone.`
+      : "Leave this space so you can join someone else's code? Your invite code stops working.";
+    if (!confirm(ask)) return;
+    const { error } = await sb.rpc("leave_couple");
+    if (error) throw error;
+    live.ping(); // their app updates straight away if it's open
+    toast(partner ? `You've left ${partner.display_name}` : "Done. Now join with their code");
+    await ctx.route();
+  });
+  return btn;
 }
 
 function rename(ctx) {
@@ -63,14 +81,28 @@ function notificationsCard() {
     mount(body,
       h("div", {}, s.on ? "🔔 On for this phone" : "🔕 Off for this phone"),
       h("div", { class: "muted small" }, s.ok
-        ? "You'll get the daily LockIt alert, new photos, reactions and nudges."
+        ? "You'll get the daily LockIt alert, new photos, game turns, reactions and nudges."
         : s.why),
       s.ok ? on : null,
       s.on ? test : null,
+      "remind_turns" in state.me ? [
+        toggle("remind_turns", "Remind me about turns", "If something's waited for you for 3 hours, one gentle reminder."),
+        toggle("evening_summary", "Evening summary", "At 8pm, one push listing anything still waiting for you."),
+      ] : null,
     );
   }
   paint();
   return card;
+}
+
+function toggle(field, label, about) {
+  const box = h("input", { type: "checkbox", checked: state.me[field] !== false });
+  box.onchange = () => busy(null, async () => {
+    const { error } = await sb.from("profiles").update({ [field]: box.checked }).eq("id", uid());
+    if (error) { box.checked = !box.checked; throw error; }
+    state.me[field] = box.checked;
+  });
+  return h("label", { class: "toggle-row" }, h("span", {}, h("b", {}, label), h("div", { class: "muted small" }, about)), box);
 }
 
 function timingCard(ctx, couple) {

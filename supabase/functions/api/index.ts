@@ -3,7 +3,8 @@
 //
 //  Routes:
 //    POST /api/tick     – run every 5 min by a cron job: schedules each day's random
-//                         LockIt time and sends the notifications when it arrives.
+//                         LockIt time and sends the notifications when it arrives,
+//                         plus turn reminders and the evening "still waiting" summary.
 //    POST /api/notify   – called by the app (signed in): tell your partner about a new
 //                         photo / reaction, send a nudge, or send yourself a test push.
 //    GET  /api/widget   – used by the Scriptable home-screen widget: returns your
@@ -56,15 +57,16 @@ Deno.serve(async (req) => {
 // ------------------------------------------------------------
 
 type Couple = { id: string; tz: string; window_start: number; window_end: number; response_minutes: number };
-type Profile = { id: string; couple_id: string; tz: string; display_name: string };
+type Profile = { id: string; couple_id: string; tz: string; display_name: string; remind_turns?: boolean; evening_summary?: boolean };
 
 async function tick(now: number) {
   const { data: couples, error: e1 } = await db.from("couples").select("id,tz,window_start,window_end,response_minutes");
   if (e1) throw e1;
-  const { data: profiles, error: e2 } = await db.from("profiles").select("id,couple_id,tz,display_name").not("couple_id", "is", null);
+  // "*" so this keeps working if together.sql hasn't been run yet (no reminder settings then).
+  const { data: profiles, error: e2 } = await db.from("profiles").select("*").not("couple_id", "is", null);
   if (e2) throw e2;
 
-  let scheduled = 0, fired = 0;
+  let scheduled = 0, fired = 0, reminded = 0;
   for (const c of (couples ?? []) as Couple[]) {
     const members = ((profiles ?? []) as Profile[]).filter((p) => p.couple_id === c.id);
     if (members.length < 2) continue;
@@ -98,8 +100,39 @@ async function tick(now: number) {
       }
       fired++;
     }
+
+    // 3) Turn reminders and the evening summary.
+    for (const m of members) {
+      const partner = members.find((x) => x.id !== m.id)!;
+      try { if (await remind(m, partner, c, now)) reminded++; }
+      catch (e) { console.error("remind", m.id, e); }
+    }
   }
-  return { ok: true, scheduled, fired };
+  await db.from("push_log").delete().lt("sent_at", new Date(now - 14 * 86_400_000).toISOString());
+  return { ok: true, scheduled, fired, reminded };
+}
+
+async function remind(m: Profile, partner: Profile, c: Couple, now: number) {
+  if (m.remind_turns === false && m.evening_summary === false) return false;
+  const hour = localHour(now, m.tz);
+  if (hour < c.window_start || hour >= c.window_end) return false;
+  const { data: items, error } = await db.rpc("inbox_for", { u: m.id });
+  if (error || !items?.length) return false;
+  const { data: log } = await db.from("push_log").select("key").eq("user_id", m.id)
+    .gte("sent_at", new Date(now - 3 * 86_400_000).toISOString());
+  const p = plan({
+    items: items as InboxItem[], partner: partner.display_name, now, hour, today: localDate(now, m.tz),
+    window: [c.window_start, c.window_end], remindTurns: m.remind_turns !== false, eveningSummary: m.evening_summary !== false,
+    sent: new Set((log ?? []).map((r: { key: string }) => r.key)),
+  });
+  if (!p) return false;
+  // Claim the keys first, so two overlapping ticks can't both send.
+  const { data: claimed } = await db.from("push_log")
+    .upsert(p.keys.map((key) => ({ user_id: m.id, key })), { onConflict: "user_id,key", ignoreDuplicates: true })
+    .select("key");
+  if (!claimed?.length) return false;
+  await sendToUser(m.id, p.push, items.length);
+  return true;
 }
 
 /** A random 5-minute slot inside the couple's window, preferring times when you're BOTH awake. */
@@ -151,6 +184,94 @@ export function zonedToUtc(dateStr: string, h: number, m: number, tz: string) {
   const first = guess - offset(guess, tz);
   return guess - offset(first, tz);
 }
+
+// ------------------------------------------------------------
+//  Turn reminders and the evening summary: what (if anything) to push to one person.
+//  (Plain functions with no database access, so they can be tested on their own.)
+// ------------------------------------------------------------
+// reminders:start
+export type InboxItem = { kind: string; ref: string; since: string; info: string | null };
+export type Push = { title: string; body: string; url: string; tag: string };
+export type Plan = { push: Push; keys: string[] } | null;
+
+export const REMIND_AFTER_MS = 3 * 3600_000;   // a turn has waited this long → one reminder
+export const REMIND_WITHIN_MS = 36 * 3600_000; // …but don't dig up anything older than this
+export const EVENING_HOUR = 20;
+
+// Things that are a turn to take. (A live LockIt already has its own alert, and an unseen photo isn't a turn.)
+const TURNS = new Set(["snap", "word", "quiz", "quiz_about", "doodle", "pool"]);
+
+export const reminderKey = (i: InboxItem) => `r:${i.kind}:${i.ref}`;
+
+/** One item, written as a push of its own. */
+export function single(i: InboxItem, partner: string): Push {
+  switch (i.kind) {
+    case "snap": return { title: `📷 ${partner} is waiting for your snap`, body: i.info ? `Today's theme: “${i.info}”` : "Post yours to see theirs.", url: "./?game=snap", tag: "remind-snap" };
+    case "word": return { title: `🟪 ${partner} finished today's word`, body: "Your turn. Can you beat them?", url: "./?game=word", tag: "remind-word" };
+    case "quiz": return { title: `⚡ ${partner}'s quiz is waiting`, body: i.info ? `“${i.info}”, your turn to play.` : "Your turn to play.", url: `./?game=quiz&round=${i.ref}`, tag: "quiz-" + i.ref };
+    case "quiz_about": return { title: `💭 How well do you know ${partner}?`, body: "Their answers are in. Your turn to guess.", url: `./?game=quiz&round=${i.ref}`, tag: "quiz-" + i.ref };
+    case "doodle": return { title: `🎨 ${partner}'s drawing is waiting`, body: "Can you guess what it is?", url: `./?game=doodle&round=${i.ref}`, tag: "doodle-" + i.ref };
+    case "pool": return { title: "🎱 Your shot", body: `${partner} is waiting on you at the pool table.`, url: `./?game=pool&round=${i.ref}`, tag: "pool-" + i.ref };
+    default: return { title: `💗 ${partner} is waiting on you`, body: "", url: "./", tag: "reminder" };
+  }
+}
+
+/** A short phrase for a list: "your shot in pool", "2 drawings to guess". */
+export function phrase(kind: string, n: number) {
+  switch (kind) {
+    case "snap": return "today's snap";
+    case "word": return "today's word";
+    case "quiz": return n > 1 ? `${n} quizzes` : "a quiz";
+    case "quiz_about": return n > 1 ? `${n} “how well do you know me?” quizzes` : "a “how well do you know me?”";
+    case "doodle": return n > 1 ? `${n} drawings to guess` : "a drawing to guess";
+    case "pool": return n > 1 ? `your shot in ${n} pool games` : "your shot in pool";
+    default: return "something";
+  }
+}
+
+export function listOf(items: InboxItem[]) {
+  const counts = new Map<string, number>();
+  for (const i of items) counts.set(i.kind, (counts.get(i.kind) ?? 0) + 1);
+  const parts = [...counts].map(([k, n]) => phrase(k, n));
+  const text = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] ?? "";
+  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
+}
+
+/**
+ * What to send this person now, if anything.
+ *   hour:      their local hour
+ *   today:     their local date (YYYY-MM-DD), for the evening summary's key
+ *   window:    the couple's LockIt hours; nothing is sent outside them
+ *   sent:      keys already in push_log for this person
+ */
+export function plan(opts: {
+  items: InboxItem[]; partner: string; now: number; hour: number; today: string;
+  window: [number, number]; remindTurns: boolean; eveningSummary: boolean; sent: Set<string>;
+}): Plan {
+  const { items, partner, now, hour, today, window, sent } = opts;
+  if (hour < window[0] || hour >= window[1]) return null;
+  const turns = items.filter((i) => TURNS.has(i.kind) && now - Date.parse(i.since) < REMIND_WITHIN_MS);
+
+  const evening = Math.min(EVENING_HOUR, window[1] - 1);
+  const eveningKey = `e:${today}`;
+  if (opts.eveningSummary && hour === evening && turns.length && !sent.has(eveningKey)) {
+    return {
+      push: turns.length === 1
+        ? { ...single(turns[0], partner), title: "🌙 " + single(turns[0], partner).title.replace(/^\S+\s/, "") }
+        : { title: `🌙 Still waiting for you`, body: listOf(turns), url: "./", tag: "evening" },
+      keys: [eveningKey, ...turns.map(reminderKey)],
+    };
+  }
+
+  if (!opts.remindTurns) return null;
+  const due = turns.filter((i) => now - Date.parse(i.since) >= REMIND_AFTER_MS && !sent.has(reminderKey(i)));
+  if (!due.length) return null;
+  return {
+    push: due.length === 1 ? single(due[0], partner) : { title: `💗 ${partner} is waiting on you`, body: listOf(due), url: "./", tag: "reminder" },
+    keys: due.map(reminderKey),
+  };
+}
+// reminders:end
 
 // ------------------------------------------------------------
 //  App → partner notifications
@@ -230,8 +351,18 @@ async function widget(token: string) {
 //  Web Push (RFC 8030 / 8291 / 8292) using only Web Crypto
 // ------------------------------------------------------------
 
-async function sendToUser(userId: string, payload: Record<string, string>) {
+/** How many things are waiting for someone: shown as the red number on the app icon. */
+async function badgeFor(userId: string) {
+  const { data, error } = await db.rpc("inbox_for", { u: userId });
+  return error ? undefined : (data ?? []).length;
+}
+
+async function sendToUser(userId: string, msg: Record<string, string>, badge?: number) {
   const { data: subs } = await db.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", userId);
+  if (!subs?.length) return 0;
+  const payload: Record<string, unknown> = { ...msg };
+  const n = badge ?? await badgeFor(userId);
+  if (n !== undefined) payload.badge = n;
   let ok = 0;
   for (const s of subs ?? []) {
     try {

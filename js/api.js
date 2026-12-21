@@ -95,8 +95,12 @@ export async function react(photo, emoji) {
   if (next) notify({ type: "reaction", photo_id: photo.id });
 }
 
+/** Set by the app once it's listening: tells my person's open app that something changed. */
+export const live = { ping: () => {} };
+
 /** Ask the server to push something to my partner (or me, for "test"). Never throws. */
 export async function notify(body) {
+  if (body?.type !== "test") { try { live.ping(); } catch { /* ignore */ } }
   try {
     const { data, error } = await sb.functions.invoke("api/notify", { body });
     if (error) throw error;

@@ -12,6 +12,13 @@ A private app for two people in a long-distance relationship, starting with **Lo
 - **Time zones**: shows their local time, and picks LockIt times when you're both awake.
 - **Home Screen widget**: their latest photo, through the free Scriptable app.
 
+## Together
+
+- **Home tab**: the two of you side by side, with what's waiting for you (your shot, their drawing to guess, today's snap…), what's waiting on them (with a nudge), a head-to-head scoreboard across every game, and a feed of everything you've both done lately.
+- **Red counts**: on each game, on the LockIt and Games tabs, and on the app icon on your Home Screen, whenever your person has played and it's your turn.
+- **Reminders**: if a turn has waited 3 hours you get one gentle push, and at 8pm one summary of anything still waiting. Both can be switched off in the Us tab, and nothing is sent outside your LockIt hours.
+- **Leaving a pair**: Us tab → Leave. What you made together stays with the other person, and that space closes so nobody new can join it and see it.
+
 ## Games
 
 - **Daily Word**: the same 5-letter word for both of you each day, in six tries. You can't see their guesses until you've finished, then you compare: head-to-head record, streaks and the spread of your scores.
@@ -38,6 +45,7 @@ A private app for two people in a long-distance relationship, starting with **Lo
 | `supabase/quiz.sql` | Quiz Battle: rounds, server-side scoring, and answers you can only see after giving yours |
 | `supabase/snaps.sql` | Daily Snap: one photo each a day; theirs (and the file itself) stays hidden until you've posted yours |
 | `supabase/pool.sql` | Pool: games and every shot, so the other person can watch it back; only whoever's turn it is can shoot |
+| `supabase/together.sql` | What's waiting for each of you, scores, the activity feed, reminders and leaving a pair. Run it after the files above |
 | `supabase/doodle.sql` | Doodle Guess: drawings, a word the guesser can't read until it's over, server-checked guesses and hints |
 | `vendor/supabase.js` | Supabase JS client v2.120.1 (MIT) |
 

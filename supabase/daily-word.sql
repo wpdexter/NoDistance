@@ -11,7 +11,7 @@ create table if not exists public.word_games (
   solved     boolean not null default false,
   finished   boolean not null default false,
   updated_at timestamptz not null default now(),
-  primary key (user_id, game_date),
+  constraint word_games_pkey primary key (couple_id, user_id, game_date),
   check (cardinality(guesses) <= 6)
 );
 create index if not exists word_games_couple_date on public.word_games (couple_id, game_date desc);
@@ -47,7 +47,8 @@ language sql stable security definer set search_path = public as $$
   select w.game_date, cardinality(w.guesses), w.solved, w.finished,
          case when w.game_date < (now() at time zone c.tz)::date
                 or exists (select 1 from word_games m
-                            where m.user_id = auth.uid() and m.game_date = w.game_date and m.finished)
+                            where m.user_id = auth.uid() and m.couple_id = w.couple_id
+                              and m.game_date = w.game_date and m.finished)
               then w.guesses end
     from word_games w join couples c on c.id = w.couple_id
    where w.couple_id = public.my_couple_id()

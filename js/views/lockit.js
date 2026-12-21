@@ -1,13 +1,14 @@
 import { state, uid, photoUrl, todaysPrompt, livePrompt, notify, react, deletePhoto } from "../api.js";
 import { h, mount, timeAgo, clock, dayLabel, localDate, hourLabel, toast, busy } from "../ui.js";
 import { inviteCard, installHint } from "./onboarding.js";
+import { closedCard } from "./home.js";
 
 let ticker = null;
 
 export function renderLockIt(ctx) {
   clearInterval(ticker);
   const { partner, couple } = state;
-  if (!partner) return [installHint(), inviteCard(), myLatest(ctx)];
+  if (!partner) return [installHint(), couple?.closed_at ? closedCard(ctx) : inviteCard(), myLatest(ctx)];
 
   const theirs = state.photos.filter((p) => p.user_id === partner.id);
   const mine = state.photos.filter((p) => p.user_id === uid());

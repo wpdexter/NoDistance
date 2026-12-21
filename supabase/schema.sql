@@ -14,7 +14,9 @@ create table if not exists public.couples (
   window_start     int  not null default 9,         -- LockIt can fire from this hour…
   window_end       int  not null default 22,        -- …until this hour (local time, for both of you if possible)
   response_minutes int  not null default 5,         -- how long you have to be "on time"
-  created_at       timestamptz not null default now()
+  created_at       timestamptz not null default now(),
+  closed_at        timestamptz,                     -- set when one of you leaves: nobody new can join
+  left_name        text                             -- the name of whoever left
 );
 
 create table if not exists public.profiles (
@@ -22,6 +24,8 @@ create table if not exists public.profiles (
   display_name text not null default 'Me',
   couple_id    uuid references public.couples(id) on delete set null,
   tz           text not null default 'UTC',
+  remind_turns    boolean not null default true,    -- remind me when a turn has waited a while
+  evening_summary boolean not null default true,    -- one push in the evening if anything's waiting
   created_at   timestamptz not null default now()
 );
 
@@ -61,6 +65,12 @@ create table if not exists public.widget_tokens (
   user_id uuid primary key references auth.users(id) on delete cascade,
   token   text unique not null default replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
 );
+
+-- Columns added after the first version (so running this again on an older database works too).
+alter table public.couples  add column if not exists closed_at timestamptz;
+alter table public.couples  add column if not exists left_name text;
+alter table public.profiles add column if not exists remind_turns    boolean not null default true;
+alter table public.profiles add column if not exists evening_summary boolean not null default true;
 
 -- ---------- Helpers ----------
 
@@ -140,7 +150,7 @@ begin
   if (select couple_id from profiles where id = auth.uid()) is not null then
     raise exception 'You are already paired';
   end if;
-  select id into cid from couples where invite_code = upper(trim(code));
+  select id into cid from couples where invite_code = upper(trim(code)) and closed_at is null;
   if cid is null then raise exception 'That code doesn''t match anything'; end if;
   if (select count(*) from profiles where couple_id = cid) >= 2 then
     raise exception 'That space already has two people in it';
@@ -220,7 +230,7 @@ create policy "my push subscriptions" on public.push_subscriptions for all to au
 
 -- Column-level limits: people can rename themselves / update their timezone, but can't move couples.
 revoke update on public.profiles from authenticated, anon;
-grant  update (display_name, tz) on public.profiles to authenticated;
+grant  update (display_name, tz, remind_turns, evening_summary) on public.profiles to authenticated;
 revoke update on public.couples from authenticated, anon;
 grant  update (window_start, window_end, response_minutes, tz) on public.couples to authenticated;
 revoke update on public.lockit_photos from authenticated, anon;

@@ -83,7 +83,7 @@ export function todayStr() { return localDate(Date.now(), state.couple.tz); }
 export async function loadWordGames() {
   const since = shiftDay(todayStr(), -400);
   const [mine, theirs] = await Promise.all([
-    sb.from("word_games").select("game_date,guesses,solved,finished").eq("user_id", uid()).gte("game_date", since).order("game_date", { ascending: false }),
+    sb.from("word_games").select("game_date,guesses,solved,finished").eq("user_id", uid()).eq("couple_id", state.me.couple_id).gte("game_date", since).order("game_date", { ascending: false }),
     sb.rpc("word_partner_games", { since }),
   ]);
   if (mine.error) throw mine.error;
@@ -94,7 +94,7 @@ export async function loadWordGames() {
 async function save(date, guesses, solved, finished) {
   const { error } = await sb.from("word_games").upsert(
     { couple_id: state.me.couple_id, user_id: uid(), game_date: date, guesses, solved, finished },
-    { onConflict: "user_id,game_date" },
+    { onConflict: "couple_id,user_id,game_date" },
   );
   if (error) throw error;
 }

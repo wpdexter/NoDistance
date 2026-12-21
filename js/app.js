@@ -1,4 +1,4 @@
-import { sb, configured, state, loadAll, cfg } from "./api.js";
+import { sb, configured, state, loadAll, cfg, live } from "./api.js";
 import { h, mount, toast, clock } from "./ui.js";
 import { syncSubscription } from "./push.js";
 import { renderSetupNeeded, renderAuth, renderPair } from "./views/onboarding.js";
@@ -6,14 +6,17 @@ import { renderLockIt } from "./views/lockit.js";
 import { renderSettings } from "./views/settings.js";
 import { renderGames, openGame } from "./views/games.js";
 import { openCamera } from "./views/camera.js";
+import { renderHome } from "./views/home.js";
+import { inbox, loadInbox, onInbox, badge } from "./inbox.js";
 
 const app = document.getElementById("app");
 const TABS = [
-  { id: "lockit", label: "LockIt", ico: "📸", render: renderLockIt },
-  { id: "games", label: "Games", ico: "🎲", render: renderGames },
+  { id: "home", label: "Home", ico: "🏡", render: renderHome },
+  { id: "lockit", label: "LockIt", ico: "📸", render: renderLockIt, badge: "lockit" },
+  { id: "games", label: "Games", ico: "🎲", render: renderGames, badge: "games" },
   { id: "us", label: "Us", ico: "💗", render: renderSettings },
 ];
-let tab = "lockit";
+let tab = "home";
 let channel = null;
 
 if ("serviceWorker" in navigator) {
@@ -21,6 +24,8 @@ if ("serviceWorker" in navigator) {
   // A notification was tapped while the app was already open.
   navigator.serviceWorker.addEventListener("message", (e) => {
     if (e.data?.type === "open") handleDeepLink(new URL(e.data.url));
+    // A push arrived while the app is open: something changed, so refresh the badges.
+    if (e.data?.type === "push" && state.me?.couple_id) loadInbox();
   });
 }
 
@@ -42,6 +47,22 @@ async function boot() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && state.me?.couple_id) refresh();
   });
+  // …and keep the badges fresh while it's open.
+  setInterval(() => {
+    if (document.visibilityState === "visible" && state.me?.couple_id) loadInbox();
+  }, 60_000);
+
+  // New LockIts count as seen once you're looking at the LockIt tab.
+  onInbox(() => {
+    if (tab === "lockit" && inbox.me.some((i) => i.kind === "lockit_photo")) markLockItSeen();
+  });
+}
+
+let marking = false;
+function markLockItSeen() {
+  if (marking) return;
+  marking = true;
+  sb.rpc("mark_seen", { k: "lockit" }).then(() => loadInbox()).finally(() => { marking = false; });
 }
 
 /** Decide which screen to show: sign in → pair → main app. */
@@ -63,6 +84,7 @@ export async function route() {
   subscribeLive();
   syncSubscription();
   renderShell();
+  loadInbox();
   handleDeepLink(new URL(location.href));
 }
 
@@ -70,7 +92,7 @@ let refreshing = null;
 export function refresh() {
   if (refreshing) return refreshing;
   refreshing = loadAll()
-    .then(() => renderShell())
+    .then(() => { renderShell(); loadInbox(); })
     .catch((e) => console.warn("refresh", e))
     .finally(() => { refreshing = null; });
   return refreshing;
@@ -81,11 +103,11 @@ export function renderShell() {
   const p = state.partner;
   const partnerChip = p
     ? h("div", { class: "chip" }, h("span", { class: "dot" }), `${p.display_name} · ${clock(Date.now(), p.tz)}`)
-    : h("div", { class: "chip" }, "Waiting for your person…");
+    : h("div", { class: "chip" }, state.couple?.closed_at ? `${state.couple.left_name || "Your person"} left` : "Waiting for your person…");
   const scrollTop = screenEl?.scrollTop || 0;
   screenEl = h("main", { class: "screen" });
   const current = TABS.find((t) => t.id === tab);
-  mount(screenEl, current.render({ rerender: renderShell, refresh, openCamera: startCamera }));
+  mount(screenEl, current.render({ rerender: renderShell, refresh, route, go, openCamera: startCamera }));
 
   mount(app, h("div", { class: "shell" },
     h("header", { class: "topbar" },
@@ -94,11 +116,23 @@ export function renderShell() {
     ),
     screenEl,
     h("nav", { class: "tabbar" }, TABS.map((t) =>
-      h("button", { class: "tab" + (t.id === tab ? " on" : ""), onclick: () => { tab = t.id; screenEl = null; renderShell(); } },
-        h("span", { class: "ico" }, t.ico), t.label),
+      h("button", { class: "tab" + (t.id === tab ? " on" : ""), onclick: () => switchTab(t.id) },
+        h("span", { class: "ico" }, t.ico, t.badge ? badge(t.badge, "on-tab") : null), t.label),
     )),
   ));
   if (screenEl && current.id === tab) screenEl.scrollTop = scrollTop;
+}
+
+function switchTab(id) {
+  tab = id;
+  screenEl = null;
+  renderShell();
+  if (id === "lockit" && inbox.me.some((i) => i.kind === "lockit_photo")) markLockItSeen();
+}
+
+/** Go somewhere inside the app, using the same links as notifications. */
+export function go(url) {
+  handleDeepLink(new URL(url, location.href));
 }
 
 function startCamera() {
@@ -106,6 +140,12 @@ function startCamera() {
 }
 
 function handleDeepLink(url) {
+  const toTab = url.searchParams.get("tab");
+  if (toTab && TABS.some((t) => t.id === toTab)) {
+    history.replaceState(null, "", location.pathname);
+    if (state.me?.couple_id) switchTab(toTab);
+    return;
+  }
   const game = url.searchParams.get("game");
   if (game) {
     history.replaceState(null, "", location.pathname);
@@ -131,8 +171,12 @@ function subscribeLive() {
   channel = sb.channel("couple-" + cid)
     .on("postgres_changes", { event: "*", schema: "public", table: "lockit_photos", filter: `couple_id=eq.${cid}` }, () => refresh())
     .on("postgres_changes", { event: "*", schema: "public", table: "profiles", filter: `couple_id=eq.${cid}` }, () => refresh())
+    // Your person did something (took a turn, posted, left…): refresh what's waiting.
+    .on("broadcast", { event: "ping" }, () => refresh())
     .subscribe();
+  live.ping = () => channel?.send({ type: "broadcast", event: "ping", payload: {} }).catch?.(() => {});
 }
 function unsubscribeLive() {
   if (channel) { sb.removeChannel(channel); channel = null; }
+  live.ping = () => {};
 }

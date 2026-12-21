@@ -1,12 +1,15 @@
 import { state } from "../api.js";
 import { h, mount } from "../ui.js";
+import { badge, loadInbox } from "../inbox.js";
 
 const SOON = [
   { emoji: "🔎", name: "Word Search", about: "Grids made from your own words: places, inside jokes, pet names." },
   { emoji: "🧩", name: "Mini Crossword", about: "A small daily crossword you can race each other on." },
 ];
 
-export function openGame(name, ctx, params = {}) {
+export function openGame(name, outer, params = {}) {
+  // Whatever happened in the game, the red badges may have changed.
+  const ctx = { ...outer, rerender: () => { outer.rerender(); loadInbox(); } };
   if (name === "word") {
     import("../games/daily-word.js").then((m) => m.openDailyWord({ onClose: () => ctx.rerender() }));
   }
@@ -29,7 +32,7 @@ export function renderGames(ctx) {
   const wordTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("word", ctx) },
     h("div", { class: "emoji" }, "🟪"),
     h("div", {},
-      h("div", { class: "row between" }, h("h3", {}, "Daily Word"), h("span", { class: "play" }, "PLAY")),
+      h("div", { class: "row between" }, h("h3", {}, "Daily Word", badge("word", "inline")), h("span", { class: "play" }, "PLAY")),
       wordStatus,
     ),
   );
@@ -48,7 +51,7 @@ export function renderGames(ctx) {
   const quizTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("quiz", ctx) },
     h("div", { class: "emoji" }, "⚡"),
     h("div", {},
-      h("div", { class: "row between" }, h("h3", {}, "Quiz Battle"), h("span", { class: "play" }, "PLAY")),
+      h("div", { class: "row between" }, h("h3", {}, "Quiz Battle", badge("quiz", "inline")), h("span", { class: "play" }, "PLAY")),
       h("div", { class: "muted small" }, "Timed trivia, live together or one now, one later. Plus “how well do you know me?”"),
     ),
   );
@@ -56,7 +59,7 @@ export function renderGames(ctx) {
   const doodleTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("doodle", ctx) },
     h("div", { class: "emoji" }, "🎨"),
     h("div", {},
-      h("div", { class: "row between" }, h("h3", {}, "Doodle Guess"), h("span", { class: "play" }, "PLAY")),
+      h("div", { class: "row between" }, h("h3", {}, "Doodle Guess", badge("doodle", "inline")), h("span", { class: "play" }, "PLAY")),
       h("div", { class: "muted small" }, "One of you draws, the other guesses. Watch live or guess from a replay."),
     ),
   );
@@ -64,7 +67,7 @@ export function renderGames(ctx) {
   const poolTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("pool", ctx) },
     h("div", { class: "emoji" }, "🎱"),
     h("div", {},
-      h("div", { class: "row between" }, h("h3", {}, "Pool"), h("span", { class: "play" }, "PLAY")),
+      h("div", { class: "row between" }, h("h3", {}, "Pool", badge("pool", "inline")), h("span", { class: "play" }, "PLAY")),
       h("div", { class: "muted small" }, "8-ball, one shot at a time. Take yours, they watch it back and take theirs."),
     ),
   );
@@ -73,7 +76,7 @@ export function renderGames(ctx) {
   const snapTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("snap", ctx) },
     h("div", { class: "emoji" }, "📷"),
     h("div", {},
-      h("div", { class: "row between" }, h("h3", {}, "Daily Snap"), h("span", { class: "play" }, "PLAY")),
+      h("div", { class: "row between" }, h("h3", {}, "Daily Snap", badge("snap", "inline")), h("span", { class: "play" }, "PLAY")),
       snapStatus,
     ),
   );

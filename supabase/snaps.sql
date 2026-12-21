@@ -16,7 +16,7 @@ create table if not exists public.snaps (
   caption      text check (char_length(caption) <= 200),
   reaction     text check (char_length(reaction) <= 8),
   created_at   timestamptz not null default now(),
-  unique (user_id, snap_date)
+  constraint snaps_couple_user_date_key unique (couple_id, user_id, snap_date)
 );
 create index if not exists snaps_couple on public.snaps (couple_id, snap_date desc);
 
@@ -28,7 +28,7 @@ $$;
 
 create or replace function public.snap_i_posted(d date)
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from snaps where user_id = auth.uid() and snap_date = d)
+  select exists (select 1 from snaps where user_id = auth.uid() and couple_id = public.my_couple_id() and snap_date = d)
 $$;
 
 -- Has my person done a given day? (Lets you know they're waiting, without showing the photo.)
