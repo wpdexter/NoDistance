@@ -66,7 +66,7 @@ export function renderAuth() {
   });
 
   return h("div", { class: "onb" },
-    h("div", { class: "hero" }, "💗📸"),
+    h("img", { class: "onb-logo", src: "icons/logo.jpg", alt: "" }),
     h("h1", {}, cfg.appName || "Closer"),
     h("p", { class: "muted" }, "Little moments, wherever you both are."),
     installHint(),

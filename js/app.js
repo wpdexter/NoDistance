@@ -111,7 +111,7 @@ export function renderShell() {
 
   mount(app, h("div", { class: "shell" },
     h("header", { class: "topbar" },
-      h("div", { class: "brand" }, h("span", {}, cfg.appName || "Closer")),
+      h("div", { class: "brand" }, h("img", { class: "brand-logo", src: "icons/logo.jpg", alt: "" }), h("span", {}, cfg.appName || "Closer")),
       partnerChip,
     ),
     screenEl,

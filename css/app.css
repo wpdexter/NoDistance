@@ -51,7 +51,9 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   background: var(--bg);
 }
-.brand { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+.brand { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: center; gap: 8px; }
+.brand-logo { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 2px 8px rgba(255, 79, 121, .3); }
+.onb-logo { width: 132px; height: 132px; border-radius: 30px; display: block; margin: 0 auto 6px; box-shadow: 0 10px 30px rgba(255, 79, 121, .35); }
 .brand span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;

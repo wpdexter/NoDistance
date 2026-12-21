@@ -1,13 +1,13 @@
 // Closer service worker: shows notifications and keeps a copy of the app for flaky signal.
 // Files are always fetched fresh first, so updates show up the next time the app opens.
-const CACHE = "closer-v9";
+const CACHE = "closer-v10";
 const SHELL = [
   "./", "index.html", "config.js", "css/app.css", "vendor/supabase.js",
   "js/app.js", "js/api.js", "js/ui.js", "js/push.js", "js/inbox.js",
   "js/views/onboarding.js", "js/views/home.js", "js/views/lockit.js", "js/views/camera.js", "js/views/settings.js", "js/views/games.js",
   "js/games/daily-word.js", "js/games/word-lists.js", "js/games/quiz.js", "js/games/quiz-bank.js",
   "js/games/doodle.js", "js/games/doodle-words.js", "js/games/pool.js", "js/games/pool-physics.js", "js/games/words.js", "js/games/know.js", "js/games/know-bank.js",
-  "icons/icon-192.png",
+  "icons/icon-192.png", "icons/logo.jpg",
 ];
 
 self.addEventListener("install", (e) => {
