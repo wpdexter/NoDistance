@@ -3,8 +3,8 @@
 --  (red badges, turn reminders, the evening summary), head-to-head
 --  scores and the activity feed.
 --
---  Run in Supabase → SQL Editor AFTER schema.sql and every game file
---  (daily-word.sql, quiz.sql, doodle.sql, pool.sql, snaps.sql).
+--  Run in Supabase → SQL Editor LAST: after schema.sql, every game file
+--  (daily-word.sql, quiz.sql, doodle.sql, pool.sql) and daily.sql.
 --  Safe to run again.
 -- ============================================================
 
@@ -49,20 +49,6 @@ begin
 end $$;
 
 -- ---------- So a new pair can start the same day ----------
-
--- Daily Snap: one a day per pair, not one a day for life.
-create or replace function public.snap_i_posted(d date)
-returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from snaps where user_id = auth.uid() and couple_id = public.my_couple_id() and snap_date = d)
-$$;
-do $$ begin
-  if exists (select 1 from pg_constraint where conname = 'snaps_user_id_snap_date_key') then
-    alter table public.snaps drop constraint snaps_user_id_snap_date_key;
-  end if;
-  if not exists (select 1 from pg_constraint where conname = 'snaps_couple_user_date_key') then
-    alter table public.snaps add constraint snaps_couple_user_date_key unique (couple_id, user_id, snap_date);
-  end if;
-end $$;
 
 -- Daily Word: one game a day per pair.
 do $$ begin
@@ -129,7 +115,9 @@ alter table public.push_log enable row level security;
 -- Everything that's waiting for one person because of something their partner did.
 --   lockit_live   the LockIt is going off and they haven't posted yet
 --   lockit_photo  a LockIt from their partner they haven't looked at
---   snap          their partner posted today's snap, they haven't
+--   words         their partner wrote today's words from the day, they haven't
+--   know          their partner answered today's questions, they haven't guessed yet
+--   know_judge    their partner wrote in guesses that they need to mark
 --   word          their partner finished today's word, they haven't
 --   quiz          a quiz their partner started, not finished yet
 --   quiz_about    "how well do you know me?" their partner filled in, not guessed yet
@@ -156,10 +144,22 @@ language sql stable security definer set search_path = public as $$
                                            now() - interval '1 day'),
                                   now() - interval '3 days')
     union all
-    select 'snap', s.id::text, s.created_at, s.theme
-      from snaps s join them on s.user_id = them.id join me on s.couple_id = me.couple_id cross join today
-     where s.snap_date = today.d
-       and not exists (select 1 from snaps m where m.couple_id = me.couple_id and m.user_id = u and m.snap_date = today.d)
+    select 'words', w.id::text, w.created_at, null
+      from day_words w join them on w.user_id = them.id join me on w.couple_id = me.couple_id cross join today
+     where w.word_date = today.d
+       and not exists (select 1 from day_words m where m.couple_id = me.couple_id and m.user_id = u and m.word_date = today.d)
+    union all
+    select 'know', k.day::text, (select min(a.created_at) from know_answers a where a.couple_id = k.couple_id and a.user_id = them.id and a.day = k.day), null
+      from know_days k join me on k.couple_id = me.couple_id cross join them cross join today
+     where k.day = today.d
+       and exists (select 1 from know_answers a where a.couple_id = k.couple_id and a.user_id = them.id and a.day = k.day)
+       and not exists (select 1 from know_guesses g where g.couple_id = k.couple_id and g.guesser = u and g.day = k.day)
+    union all
+    select 'know_judge', g.day::text, max(g.created_at), count(*)::text
+      from know_guesses g join them on g.guesser = them.id join me on g.couple_id = me.couple_id
+      join know_answers x on x.couple_id = g.couple_id and x.user_id = u and x.day = g.day and x.q = g.q
+     where g.verdict is null and g.day > now()::date - 7
+     group by g.day
     union all
     select 'word', w.game_date::text, w.updated_at, null
       from word_games w join them on w.user_id = them.id join me on w.couple_id = me.couple_id cross join today
@@ -246,15 +246,24 @@ begin
       from quiz_rounds r join quiz_answers a on a.round_id = r.id
      where r.couple_id = cid and r.kind = 'about' and a.correct is not null
        and ((a.user_id = u and r.subject = t) or (a.user_id = t and r.subject = u))
+  ),
+  daily as (
+    select coalesce(sum(case g.verdict when 'right' then 1 when 'close' then 0.5 else 0 end) filter (where g.guesser = u), 0) as a_right,
+           count(*) filter (where g.guesser = u) as a_total,
+           coalesce(sum(case g.verdict when 'right' then 1 when 'close' then 0.5 else 0 end) filter (where g.guesser = t), 0) as b_right,
+           count(*) filter (where g.guesser = t) as b_total
+      from know_guesses g where g.couple_id = cid and g.verdict is not null and g.guesser in (u, t)
   )
   select jsonb_build_object(
     'pool',   jsonb_build_array(pool.a, pool.b),
     'doodle', jsonb_build_array(doodle.a, doodle.b, doodle.solved, doodle.played),
     'word',   jsonb_build_array(word.a, word.b, word.ties),
     'quiz',   jsonb_build_array(quiz.a, quiz.b, quiz.ties),
-    'knows',  jsonb_build_array(knows.a_right, knows.a_total, knows.b_right, knows.b_total)
+    'knows',  jsonb_build_array(knows.a_right + daily.a_right, knows.a_total + daily.a_total,
+                                knows.b_right + daily.b_right, knows.b_total + daily.b_total),
+    'daily',  jsonb_build_array(daily.a_right, daily.a_total, daily.b_right, daily.b_total)
   ) into out
-  from pool, doodle, word, quiz, knows;
+  from pool, doodle, word, quiz, knows, daily;
   return out;
 end $$;
 
@@ -282,11 +291,19 @@ begin
   return query
   select x.at, x.actor, x.kind, x.ref, x.info from (
     select ph.taken_at as at, ph.user_id as actor, 'photo'::text as kind, ph.id::text as ref,
-           jsonb_build_object('caption', ph.caption, 'on_time', ph.on_time) as info
+           jsonb_build_object('caption', ph.caption, 'on_time', ph.on_time, 'theme', ph.theme) as info
       from lockit_photos ph where ph.couple_id = cid and ph.taken_at > since
     union all
-    select s.created_at, s.user_id, 'snap', s.id::text, jsonb_build_object('theme', s.theme)
-      from snaps s where s.couple_id = cid and s.created_at > since
+    select w.created_at, w.user_id, 'words', w.id::text, jsonb_build_object('kind', w.kind)
+      from day_words w where w.couple_id = cid and w.created_at > since
+    union all
+    select min(a.created_at), a.user_id, 'know_answered', a.day::text, '{}'::jsonb
+      from know_answers a where a.couple_id = cid and a.created_at > since group by a.user_id, a.day
+    union all
+    select max(g.created_at), g.guesser, 'know_guessed', g.day::text,
+           jsonb_build_object('right', count(*) filter (where g.verdict = 'right'), 'close', count(*) filter (where g.verdict = 'close'),
+                              'pending', count(*) filter (where g.verdict is null), 'total', count(*))
+      from know_guesses g where g.couple_id = cid and g.created_at > since group by g.guesser, g.day
     union all
     select w.updated_at, w.user_id, 'word', w.game_date::text,
            jsonb_build_object('solved', w.solved, 'n', cardinality(w.guesses))
@@ -331,6 +348,6 @@ grant all on public.seen_marks, public.push_log to service_role;
 revoke execute on function public.inbox_for(uuid) from public, anon, authenticated;
 revoke execute on function public.quiz_finished(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.inbox_for(uuid), public.quiz_finished(uuid, uuid) to service_role;
-grant execute on function public.join_couple(text), public.leave_couple(), public.snap_i_posted(date),
+grant execute on function public.join_couple(text), public.leave_couple(),
   public.word_partner_games(date), public.mark_seen(text), public.my_inbox(), public.my_scoreboard(), public.my_activity(int)
   to authenticated;

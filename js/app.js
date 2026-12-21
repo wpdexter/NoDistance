@@ -146,7 +146,9 @@ function handleDeepLink(url) {
     if (state.me?.couple_id) switchTab(toTab);
     return;
   }
-  const game = url.searchParams.get("game");
+  let game = url.searchParams.get("game");
+  // Daily Snap is part of LockIt now: old notification links go there.
+  if (game === "snap") { history.replaceState(null, "", location.pathname); if (state.me?.couple_id) switchTab("lockit"); return; }
   if (game) {
     history.replaceState(null, "", location.pathname);
     if (state.me?.couple_id) {

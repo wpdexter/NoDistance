@@ -85,15 +85,17 @@ async function tick(now: number) {
     // 2) Fire anything that is due. Claim it first so two overlapping ticks can't double-send.
     const { data: due } = await db.from("lockit_prompts").update({ sent: true })
       .eq("couple_id", c.id).eq("sent", false).lte("fires_at", new Date(now).toISOString())
-      .select("id,fires_at");
+      .select("*"); // "*" so this works before daily.sql adds the prompt column
     for (const p of due ?? []) {
       const lateBy = now - Date.parse(p.fires_at);
       if (lateBy > c.response_minutes * 60_000) continue; // server was asleep — don't send a stale alert
       for (const m of members) {
         const partner = members.find((x) => x.id !== m.id)!;
         await sendToUser(m.id, {
-          title: "📸 Time to LockIt!",
-          body: `You've got ${c.response_minutes} minutes. Show ${partner.display_name} what you're up to.`,
+          title: p.theme ? `📸 LockIt: ${p.theme}` : "📸 Time to LockIt!",
+          body: p.theme
+            ? `You've got ${c.response_minutes} minutes. Show ${partner.display_name}!`
+            : `You've got ${c.response_minutes} minutes. Show ${partner.display_name} what you're up to.`,
           url: "./?lockit=now",
           tag: "lockit-" + p.id,
         });
@@ -199,14 +201,16 @@ export const REMIND_WITHIN_MS = 36 * 3600_000; // …but don't dig up anything o
 export const EVENING_HOUR = 20;
 
 // Things that are a turn to take. (A live LockIt already has its own alert, and an unseen photo isn't a turn.)
-const TURNS = new Set(["snap", "word", "quiz", "quiz_about", "doodle", "pool"]);
+const TURNS = new Set(["words", "know", "know_judge", "word", "quiz", "quiz_about", "doodle", "pool"]);
 
 export const reminderKey = (i: InboxItem) => `r:${i.kind}:${i.ref}`;
 
 /** One item, written as a push of its own. */
 export function single(i: InboxItem, partner: string): Push {
   switch (i.kind) {
-    case "snap": return { title: `📷 ${partner} is waiting for your snap`, body: i.info ? `Today's theme: “${i.info}”` : "Post yours to see theirs.", url: "./?game=snap", tag: "remind-snap" };
+    case "words": return { title: `✍️ ${partner} wrote their words from the day`, body: "Write yours to see what they wrote.", url: "./?game=words", tag: "words" };
+    case "know": return { title: `💞 ${partner} answered today's questions`, body: "Answer yours, then guess theirs.", url: "./?game=know", tag: "know" };
+    case "know_judge": return { title: `💞 ${partner} guessed your answers`, body: "Some are written in. Mark them right or wrong.", url: "./?game=know", tag: "know" };
     case "word": return { title: `🟪 ${partner} finished today's word`, body: "Your turn. Can you beat them?", url: "./?game=word", tag: "remind-word" };
     case "quiz": return { title: `⚡ ${partner}'s quiz is waiting`, body: i.info ? `“${i.info}”, your turn to play.` : "Your turn to play.", url: `./?game=quiz&round=${i.ref}`, tag: "quiz-" + i.ref };
     case "quiz_about": return { title: `💭 How well do you know ${partner}?`, body: "Their answers are in. Your turn to guess.", url: `./?game=quiz&round=${i.ref}`, tag: "quiz-" + i.ref };
@@ -219,7 +223,9 @@ export function single(i: InboxItem, partner: string): Push {
 /** A short phrase for a list: "your shot in pool", "2 drawings to guess". */
 export function phrase(kind: string, n: number) {
   switch (kind) {
-    case "snap": return "today's snap";
+    case "words": return "today's words from the day";
+    case "know": return "today's questions";
+    case "know_judge": return "guesses to mark";
     case "word": return "today's word";
     case "quiz": return n > 1 ? `${n} quizzes` : "a quiz";
     case "quiz_about": return n > 1 ? `${n} “how well do you know me?” quizzes` : "a “how well do you know me?”";

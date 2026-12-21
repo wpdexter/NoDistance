@@ -16,8 +16,11 @@ export function openGame(name, outer, params = {}) {
   if (name === "quiz") {
     import("../games/quiz.js").then((m) => m.openQuiz({ roundId: params.round, onClose: () => ctx.rerender() }));
   }
-  if (name === "snap") {
-    import("../games/snaps.js").then((m) => m.openSnaps({ onClose: () => ctx.rerender() }));
+  if (name === "words") {
+    import("../games/words.js").then((m) => m.openWords({ onClose: () => ctx.rerender() }));
+  }
+  if (name === "know") {
+    import("../games/know.js").then((m) => m.openKnow({ onClose: () => ctx.rerender() }));
   }
   if (name === "pool") {
     import("../games/pool.js").then((m) => m.openPool({ gameId: params.round, onClose: () => ctx.rerender() }));
@@ -72,27 +75,35 @@ export function renderGames(ctx) {
     ),
   );
 
-  const snapStatus = h("div", { class: "muted small" }, "One theme a day. Theirs unlocks once you've both posted.");
-  const snapTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("snap", ctx) },
-    h("div", { class: "emoji" }, "📷"),
+  const wordsStatus = h("div", { class: "muted small" }, "Something you thought, heard or saw today. Theirs unlocks once you've written yours.");
+  const wordsTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("words", ctx) },
+    h("div", { class: "emoji" }, "✍️"),
     h("div", {},
-      h("div", { class: "row between" }, h("h3", {}, "Daily Snap", badge("snap", "inline")), h("span", { class: "play" }, "PLAY")),
-      snapStatus,
+      h("div", { class: "row between" }, h("h3", {}, "Words from the day", badge("words", "inline")), h("span", { class: "play" }, "PLAY")),
+      wordsStatus,
     ),
   );
-  import("../games/snaps.js").then(async (m) => {
-    const d = await m.loadSnaps(3);
+  import("../games/words.js").then(async (m) => {
+    const d = await m.loadWords(1);
     const t = d.byDate.get(d.today) || {};
     const name = state.partner?.display_name;
-    const theme = m.themeFor(state.me.couple_id, d.today);
-    const mine = t.me ? "You've posted" : `Today: “${theme}”`;
-    const theirs = !name ? "" : d.theyDidToday ? (t.me ? ` · ${name} too 💞` : ` · ${name} has posted 🔒`) : ` · ${name} hasn't yet`;
-    mount(snapStatus, mine + theirs + (d.streak ? ` · 🔥${d.streak}` : ""));
+    const theirs = !name ? "" : d.theyDidToday || t.them ? (t.me ? ` · ${name} too 💞` : ` · ${name} has written 🔒`) : ` · ${name} hasn't yet`;
+    mount(wordsStatus, (t.me ? "You've written today's" : "Today's are waiting") + theirs);
   }).catch(() => {});
+
+  const knowStatus = h("div", { class: "muted small" }, "3 questions a day. Answer for yourself, then guess their answers.");
+  const knowTile = h("button", { class: "card game-tile playable", style: { width: "100%", textAlign: "left" }, onclick: () => openGame("know", ctx) },
+    h("div", { class: "emoji" }, "💞"),
+    h("div", {},
+      h("div", { class: "row between" }, h("h3", {}, "Getting to know you", badge("know", "inline")), h("span", { class: "play" }, "PLAY")),
+      knowStatus,
+    ),
+  );
 
   return [
     h("div", { class: "section-title" }, "Play now"),
-    snapTile,
+    wordsTile,
+    knowTile,
     wordTile,
     quizTile,
     doodleTile,

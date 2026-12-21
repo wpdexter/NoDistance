@@ -1,4 +1,4 @@
-import { postPhoto, livePrompt } from "../api.js";
+import { postPhoto, livePrompt, todaysPrompt } from "../api.js";
 import { h, mount, busy, toast } from "../ui.js";
 
 const MAX_SIDE = 1280; // plenty for a phone screen, small enough for the widget to load fast
@@ -44,11 +44,14 @@ export function openCamera({ onSent, send: sendPhoto, banner } = {}) {
   function liveTimer() {
     if (banner) return h("div", { class: "cam-timer cam-banner" }, banner);
     const live = livePrompt();
-    if (!live) return null;
-    const el = h("div", { class: "cam-timer" });
+    // Today's prompt ("something you ate"), once the LockIt has gone off.
+    const theme = (live || todaysPrompt())?.theme;
+    if (!live) return theme ? h("div", { class: "cam-timer cam-banner" }, `📸 ${theme}`) : null;
+    const el = h("div", { class: "cam-timer" + (theme ? " cam-banner" : "") });
     const tick = () => {
       const s = Math.max(0, Math.ceil((live.endsAt - Date.now()) / 1000));
-      el.textContent = s > 0 ? `⚡ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Late — still counts 💗";
+      const t = s > 0 ? `⚡ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Late, still counts 💗";
+      el.textContent = theme ? `${t} · ${theme}` : t;
     };
     tick();
     clearInterval(timer);

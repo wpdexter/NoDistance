@@ -45,14 +45,16 @@ function statusCard(ctx, couple) {
     }, 1000);
     return h("div", { class: "status live" },
       h("div", { class: "title" }, "⚡ LockIt is live!"),
+      live.theme ? h("div", { class: "lprompt" }, h("span", {}, "Today's prompt"), h("b", {}, live.theme)) : null,
       cd,
-      h("div", {}, theirsFor(live) ? `${state.partner.display_name} already sent theirs 👀` : "Be on time, show them what you're up to."),
+      h("div", {}, theirsFor(live) ? `${state.partner.display_name} already sent theirs 👀` : live.theme ? "Be on time!" : "Be on time, show them what you're up to."),
       h("button", { class: "btn", onclick: () => ctx.openCamera() }, "Take it now"),
     );
   }
   if (live) {
     return h("div", { class: "status" },
       h("div", { class: "title" }, "You were on time ⚡"),
+      live.theme ? h("div", { class: "muted" }, `Today's prompt: ${live.theme}`) : null,
       h("div", { class: "muted" }, theirsFor(live) ? "You both made it. Cute." : `Waiting for ${state.partner.display_name}…`),
     );
   }
@@ -61,6 +63,7 @@ function statusCard(ctx, couple) {
     const onTime = state.photos.some((x) => x.prompt_id === today.id && x.user_id === uid() && x.on_time);
     return h("div", { class: "status" },
       h("div", { class: "title" }, onTime ? "Today's LockIt: done ⚡" : "Today's LockIt went off"),
+      today.theme ? h("div", { class: "lprompt soft" }, h("span", {}, "Today's prompt"), h("b", {}, today.theme)) : null,
       h("div", { class: "muted" }, onTime
         ? `It went off at ${clock(today.firesAt)}. See you tomorrow.`
         : `It was at ${clock(today.firesAt)}. You can still send a late one.`),
@@ -68,7 +71,7 @@ function statusCard(ctx, couple) {
   }
   return h("div", { class: "status" },
     h("div", { class: "title" }, "Today's LockIt hasn't gone off yet 👀"),
-    h("div", { class: "muted" }, `Sometime between ${hourLabel(couple.window_start)} and ${hourLabel(couple.window_end)} (${shortTz(couple.tz)}). Keep your phone close.`),
+    h("div", { class: "muted" }, `Sometime between ${hourLabel(couple.window_start)} and ${hourLabel(couple.window_end)} (${shortTz(couple.tz)}). The prompt's a surprise until then. Keep your phone close.`),
   );
 }
 
@@ -83,6 +86,7 @@ function heroPhoto(photo, name, ctx) {
     h("img", { src: photoUrl(photo.storage_path), alt: "" }),
     photo.reaction ? h("div", { class: "reaction" }, photo.reaction) : null,
     h("div", { class: "overlay", style: { textAlign: "left" } },
+      photo.theme ? h("div", { class: "ptheme" }, `📸 ${photo.theme}`) : null,
       h("div", { class: "who" }, name, photo.on_time ? h("span", { class: "badge on" }, "⚡ ON TIME") : null),
       h("div", { class: "small", style: { opacity: 0.85 } }, timeAgo(photo.taken_at)),
       photo.caption ? h("div", { class: "cap" }, photo.caption) : null,
@@ -101,7 +105,7 @@ function myLatest(ctx, photo) {
     h("div", { class: "thumb" }, h("img", { src: photoUrl(photo.storage_path), alt: "" })),
     h("div", {},
       h("h3", {}, "Your latest", photo.on_time ? " ⚡" : ""),
-      h("div", { class: "muted small" }, timeAgo(photo.taken_at), photo.caption ? ` · “${photo.caption}”` : ""),
+      h("div", { class: "muted small" }, timeAgo(photo.taken_at), photo.theme ? ` · ${photo.theme}` : "", photo.caption ? ` · “${photo.caption}”` : ""),
       photo.reaction ? h("div", { style: { marginTop: "4px" } }, `${state.partner?.display_name || "They"} reacted ${photo.reaction}`) : null,
     ),
   );
@@ -118,7 +122,7 @@ function memories(ctx) {
   return [
     h("div", { class: "section-title" }, "Memories"),
     [...byDay].map(([day, photos]) => h("div", { class: "day" },
-      h("div", { class: "label" }, dayLabel(day)),
+      h("div", { class: "label" }, dayLabel(day), photos.find((p) => p.theme) ? h("span", { class: "day-theme" }, ` · ${photos.find((p) => p.theme).theme}`) : null),
       h("div", { class: "grid" }, photos.map((p) =>
         h("button", { class: "tile", onclick: () => openViewer(p, ctx) },
           h("img", { src: photoUrl(p.storage_path), alt: "", loading: "lazy" }),
@@ -148,6 +152,7 @@ export function openViewer(photo, ctx) {
       ),
       h("div", { class: "viewer-img" }, h("img", { src: photoUrl(photo.storage_path), alt: "" })),
       h("div", { class: "viewer-info" },
+        photo.theme ? h("div", { class: "ptheme" }, `📸 ${photo.theme}`) : null,
         h("div", { style: { fontWeight: 800, fontSize: "18px" } }, who, photo.on_time ? h("span", { class: "badge on" }, "⚡ ON TIME") : null),
         h("div", { class: "small", style: { opacity: 0.7 } },
           new Date(photo.taken_at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),

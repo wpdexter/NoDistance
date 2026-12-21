@@ -7,9 +7,10 @@ export const inbox = { me: [], them: [], loaded: false, unavailable: false };
 /** Which game (or LockIt) each kind of item belongs to. */
 export const AREA = {
   lockit_live: "lockit", lockit_photo: "lockit",
-  snap: "snap", word: "word", quiz: "quiz", quiz_about: "quiz", doodle: "doodle", pool: "pool",
+  words: "words", know: "know", know_judge: "know",
+  word: "word", quiz: "quiz", quiz_about: "quiz", doodle: "doodle", pool: "pool",
 };
-export const EMOJI = { lockit_live: "⏱️", lockit_photo: "📸", snap: "📷", word: "🟪", quiz: "⚡", quiz_about: "💭", doodle: "🎨", pool: "🎱" };
+export const EMOJI = { lockit_live: "⏱️", lockit_photo: "📸", words: "✍️", know: "💞", know_judge: "💞", word: "🟪", quiz: "⚡", quiz_about: "💭", doodle: "🎨", pool: "🎱" };
 
 const listeners = new Set();
 /** Call fn whenever the inbox changes. Returns an unsubscribe function. */
@@ -79,7 +80,8 @@ export function linkFor(i) {
   switch (i.kind) {
     case "lockit_live": return "./?lockit=now";
     case "lockit_photo": return "./?tab=lockit";
-    case "snap": return "./?game=snap";
+    case "words": return "./?game=words";
+    case "know": case "know_judge": return "./?game=know";
     case "word": return "./?game=word";
     case "quiz": case "quiz_about": return `./?game=quiz&round=${i.ref}`;
     case "doodle": return `./?game=doodle&round=${i.ref}`;
@@ -95,7 +97,9 @@ export function labelFor(i, who, name = state.partner?.display_name || "Your per
     switch (i.kind) {
       case "lockit_live": return "LockIt is live! Show them what you're up to";
       case "lockit_photo": return `New LockIt from ${name}` + (i.info ? `: ${i.info}` : "");
-      case "snap": return `${name} posted today's snap. Your turn` + (q ? ` (${q})` : "");
+      case "words": return `${name} wrote their words from the day. Write yours to read it`;
+      case "know": return `${name} answered today's questions. Your turn to guess`;
+      case "know_judge": return `${name} wrote in ${i.info === "1" ? "a guess" : "guesses"} about you. Mark ${i.info === "1" ? "it" : "them"}`;
       case "word": return `${name} finished today's word. Can you beat them?`;
       case "quiz": return `${name}'s quiz ${q} is waiting`.replace("  ", " ");
       case "quiz_about": return `How well do you know ${name}? Their answers are in`;
@@ -105,7 +109,9 @@ export function labelFor(i, who, name = state.partner?.display_name || "Your per
   } else {
     switch (i.kind) {
       case "lockit_live": return `LockIt is live. Waiting for ${name}'s photo`;
-      case "snap": return `Your snap is in. Waiting for ${name}'s`;
+      case "words": return `Your words are in. Waiting for ${name}'s`;
+      case "know": return `${name} hasn't guessed your answers yet`;
+      case "know_judge": return `${name} needs to mark your written guesses`;
       case "word": return `You've done today's word. ${name} hasn't`;
       case "quiz": return `${name} hasn't played your quiz ${q} yet`.replace("  ", " ");
       case "quiz_about": return `${name} hasn't guessed your answers yet`;

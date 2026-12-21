@@ -71,6 +71,8 @@ alter table public.couples  add column if not exists closed_at timestamptz;
 alter table public.couples  add column if not exists left_name text;
 alter table public.profiles add column if not exists remind_turns    boolean not null default true;
 alter table public.profiles add column if not exists evening_summary boolean not null default true;
+alter table public.lockit_prompts add column if not exists theme text;   -- the day's prompt: "something you ate"…
+alter table public.lockit_photos  add column if not exists theme text;   -- the prompt this photo answers
 
 -- ---------- Helpers ----------
 
@@ -94,23 +96,26 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Stamp each photo server-side: link it to the latest LockIt and decide if it was on time.
+-- Stamp each photo server-side: link it to the latest LockIt, decide if it was on time,
+-- and note that day's prompt (prompts come from daily.sql).
 create or replace function public.stamp_lockit_photo()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare p record;
 begin
   new.taken_at := now();
   new.reaction := null;
-  select lp.id, lp.fires_at, c.response_minutes into p
+  select lp.id, lp.fires_at, lp.prompt_date, lp.theme, c.response_minutes, c.tz into p
     from public.lockit_prompts lp join public.couples c on c.id = lp.couple_id
    where lp.couple_id = new.couple_id and lp.sent and lp.fires_at <= now()
    order by lp.fires_at desc limit 1;
   if found then
     new.prompt_id := p.id;
     new.on_time := now() <= p.fires_at + make_interval(mins => p.response_minutes);
+    new.theme := case when p.prompt_date = (now() at time zone p.tz)::date then p.theme end;
   else
     new.prompt_id := null;
     new.on_time := false;
+    new.theme := null;
   end if;
   return new;
 end $$;

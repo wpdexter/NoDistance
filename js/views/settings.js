@@ -42,7 +42,7 @@ function leaveButton(ctx, partner) {
   const btn = h("button", { class: "btn ghost danger-text" }, partner ? `Leave ${partner.display_name}` : "Join someone else's code instead");
   btn.onclick = () => busy(btn, async () => {
     const ask = partner
-      ? `Leave ${partner.display_name}?\n\nEverything you made together (photos, snaps, games) stays with ${partner.display_name}, and you won't be able to see it any more. You can then pair with someone new.\n\nThis can't be undone.`
+      ? `Leave ${partner.display_name}?\n\nEverything you made together (photos, words, answers and games) stays with ${partner.display_name}, and you won't be able to see it any more. You can then pair with someone new.\n\nThis can't be undone.`
       : "Leave this space so you can join someone else's code? Your invite code stops working.";
     if (!confirm(ask)) return;
     const { error } = await sb.rpc("leave_couple");

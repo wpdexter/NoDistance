@@ -1,6 +1,6 @@
 // Home: the two of you, what's waiting for each of you, who's winning, and what you've been up to.
 import { sb, state, uid, notify, cfg } from "../api.js";
-import { h, mount, timeAgo, clock, busy, toast } from "../ui.js";
+import { h, mount, timeAgo, clock, busy, toast, localDate } from "../ui.js";
 import { inbox, onInbox, labelFor, linkFor, EMOJI } from "../inbox.js";
 import { inviteCard, installHint } from "./onboarding.js";
 
@@ -32,12 +32,12 @@ export function renderHome(ctx) {
 
   const paintBoard = () => mount(board, scoreboard(cache.board));
   const paintFeed = () => mount(feed, activity(ctx, cache.activity));
-  const paintStreak = () => mount(streakEl, cache.streak ? `🔥 ${cache.streak}-day snap streak` : "");
+  cache.streak = lockitStreak();
+  const paintStreak = () => mount(streakEl, cache.streak ? `🔥 ${cache.streak}-day LockIt streak` : "");
   paintBoard(); paintFeed(); paintStreak();
 
   sb.rpc("my_scoreboard").then(({ data, error }) => { cache.board = error ? null : data; paintBoard(); });
   sb.rpc("my_activity", { lim: 25 }).then(({ data, error }) => { cache.activity = error ? null : data; paintFeed(); });
-  import("../games/snaps.js").then((m) => m.loadSnaps(60)).then((d) => { cache.streak = d.streak; paintStreak(); }).catch(() => {});
 
   return [
     installHint(),
@@ -53,6 +53,18 @@ export function renderHome(ctx) {
 }
 
 // ---------- the two of you ----------
+
+/** Days in a row you've both sent a LockIt (today counts once you both have). */
+export function lockitStreak(photos = state.photos, tz = state.couple?.tz || "UTC", meId = uid(), now = Date.now()) {
+  const day = (iso) => localDate(Date.parse(iso), tz);
+  const mine = new Set(photos.filter((p) => p.user_id === meId).map((p) => day(p.taken_at)));
+  const both = new Set(photos.filter((p) => p.user_id !== meId).map((p) => day(p.taken_at)).filter((d) => mine.has(d)));
+  let d = localDate(now, tz), n = 0;
+  const back = (s) => { const [y, m, dd] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd - 1)).toISOString().slice(0, 10); };
+  if (!both.has(d)) d = back(d);
+  while (both.has(d)) { n++; d = back(d); }
+  return n;
+}
 
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 
@@ -155,7 +167,8 @@ function togetherRow(ctx) {
   return [
     h("div", { class: "section-title" }, "Do something together"),
     h("div", { class: "do-row" },
-      chip("📷", "Snap", "./?game=snap"),
+      chip("✍️", "Words", "./?game=words"),
+      chip("💞", "Questions", "./?game=know"),
       chip("🎨", "Draw", "./?game=doodle"),
       chip("🎱", "Pool", "./?game=pool"),
       chip("⚡", "Quiz", "./?game=quiz"),
@@ -191,7 +204,7 @@ function scoreboard(b) {
   if (played) add("🎨", "Doodle points", da, db, `${solved} of ${played} drawings guessed`);
   const [ar, at, br, bt] = b.knows || [0, 0, 0, 0];
   const pct = (r, t) => (t ? Math.round((100 * r) / t) : 0);
-  if (at || bt) add("💭", "Knows the other best", pct(ar, at), pct(br, bt), "% right on “how well do you know me?”");
+  if (at || bt) add("💞", "Knows the other best", pct(ar, at), pct(br, bt), "% right guessing each other's answers");
 
   if (!rows.length) return h("div", { class: "card muted small" }, "Play a game together and the scoreboard starts here.");
   const verdict = mine > theirs ? "You're ahead 👑" : theirs > mine ? `${name} is ahead 👑` : "Neck and neck 🤝";
@@ -214,8 +227,10 @@ export function describe(ev, meId = uid(), name = state.partner?.display_name ||
   const i = ev.info || {};
   const q = (s) => `“${s}”`;
   switch (ev.kind) {
-    case "photo": return `${X} sent a LockIt${i.on_time ? " ⚡ right on time" : ""}${i.caption ? `: ${i.caption}` : ""}`;
-    case "snap": return `${X} posted ${their} snap for ${q(i.theme)}`;
+    case "photo": return `${X} sent a LockIt${i.theme ? ` for ${q(i.theme)}` : ""}${i.on_time ? " ⚡ on time" : ""}${i.caption ? `: ${i.caption}` : ""}`;
+    case "words": return `${X} wrote ${their} words from the day`;
+    case "know_answered": return `${X} answered the day's questions`;
+    case "know_guessed": return `${X} guessed ${mine ? `${name}'s` : "your"} answers` + (i.pending ? "" : `: ${i.right + i.close / 2}/${i.total}`.replace(".5", "½"));
     case "word": return i.solved ? `${X} got the daily word in ${i.n}` : `${X} didn't get the daily word`;
     case "quiz_start": return i.quiz === "about" ? `${X} answered questions about ${mine ? "yourself" : "themselves"}` : `${X} started a quiz: ${q(i.title)}`;
     case "quiz_done":
@@ -231,11 +246,12 @@ export function describe(ev, meId = uid(), name = state.partner?.display_name ||
   }
 }
 
-const ACT_EMOJI = { photo: "📸", snap: "📷", word: "🟪", quiz_start: "⚡", quiz_done: "⚡", doodle_drawn: "🎨", doodle_result: "🎨", pool_new: "🎱", pool_win: "🏆" };
+const ACT_EMOJI = { photo: "📸", words: "✍️", know_answered: "💞", know_guessed: "💞", word: "🟪", quiz_start: "⚡", quiz_done: "⚡", doodle_drawn: "🎨", doodle_result: "🎨", pool_new: "🎱", pool_win: "🏆" };
 function actLink(ev) {
   switch (ev.kind) {
     case "photo": return "./?tab=lockit";
-    case "snap": return "./?game=snap";
+    case "words": return "./?game=words";
+    case "know_answered": case "know_guessed": return "./?game=know";
     case "word": return "./?game=word";
     case "quiz_start": case "quiz_done": return `./?game=quiz&round=${ev.ref}`;
     case "doodle_drawn": case "doodle_result": return `./?game=doodle&round=${ev.ref}`;
