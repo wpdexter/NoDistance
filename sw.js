@@ -1,6 +1,6 @@
 // Closer service worker: shows notifications and keeps a copy of the app for flaky signal.
 // Files are always fetched fresh first, so updates show up the next time the app opens.
-const CACHE = "closer-v10";
+const CACHE = "closer-v11";
 const SHELL = [
   "./", "index.html", "config.js", "css/app.css", "vendor/supabase.js",
   "js/app.js", "js/api.js", "js/ui.js", "js/push.js", "js/inbox.js",

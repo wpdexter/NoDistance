@@ -51,45 +51,57 @@
   <ellipse cx="460" cy="420" rx="18" ry="10" fill="#c0504a" opacity=".25"/>
 
   <!-- ===== HER ===== -->
-  <!-- hair back -->
-  <path d="M520 470 C510 400 560 368 616 368 C680 368 722 410 716 480 C730 600 750 760 760 1024 L470 1024 C482 820 500 620 520 470Z" fill="#0f0b10"/>
+  <!-- hair back: full, long, heavier on the left -->
+  <path d="M612 366 C530 366 482 420 486 510 C490 600 466 700 448 800 C436 880 440 960 452 1024 L770 1024 C764 900 742 780 736 680 C730 600 732 540 730 490 C724 410 680 366 612 366Z" fill="#0f0b10"/>
+  <path d="M470 760 C462 840 458 930 466 1024" stroke="#2b222b" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M738 700 C744 800 752 900 756 1000" stroke="#2b222b" stroke-width="7" fill="none" stroke-linecap="round"/>
   <!-- shoulders / chest skin -->
-  <path d="M470 1024 C470 860 500 760 560 735 L680 735 C730 760 760 860 760 1024Z" fill="#6a3b22"/>
+  <path d="M490 1024 C490 860 516 762 566 738 L676 738 C726 762 752 860 752 1024Z" fill="#643820"/>
   <!-- neck -->
-  <path d="M580 600 L648 600 L652 745 Q616 760 578 745 Z" fill="#552e1a"/>
+  <path d="M582 600 L646 600 L650 748 Q614 762 578 748 Z" fill="#4e2a17"/>
   <!-- tank top -->
-  <path d="M500 1024 C500 900 520 850 540 820 Q616 880 700 820 C720 850 736 900 736 1024Z" fill="#141217"/>
-  <path d="M540 820 L548 742 M700 820 L688 742" stroke="#141217" stroke-width="18" stroke-linecap="round"/>
-  <!-- necklace -->
-  <path d="M582 742 Q616 800 650 742" stroke="#e8e8f0" stroke-width="3" fill="none"/>
-  <path d="M616 790 c-4-8-16-6-16 3 0 7 9 12 16 18 7-6 16-11 16-18 0-9-12-11-16-3z" fill="none" stroke="#f3f3fb" stroke-width="4"/>
-  <!-- face -->
-  <path d="M528 520 C528 448 566 410 616 410 C668 410 704 448 704 520 C704 590 670 640 616 646 C562 640 528 590 528 520Z" fill="#6e3f25"/>
-  <!-- hair front (middle part, curtains) -->
-  <path d="M616 398 C560 398 520 440 518 520 C516 600 510 680 492 760 C530 700 540 620 540 540 C542 470 570 430 612 414Z" fill="#141014"/>
-  <path d="M616 398 C672 398 716 440 716 520 C716 610 724 690 744 770 C706 710 694 630 694 548 C692 470 664 430 620 414Z" fill="#141014"/>
-  <path d="M616 396 C590 396 560 404 540 424 C566 414 596 412 616 414 C636 412 666 414 690 424 C670 404 642 396 616 396Z" fill="#141014"/>
-  <path d="M548 470 C540 540 538 620 520 700" stroke="#2a2129" stroke-width="5" fill="none"/>
-  <path d="M574 410 C600 402 630 402 656 410" stroke="#4a3a4a" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <path d="M530 560 C528 610 522 650 512 690" stroke="#3a2e3a" stroke-width="8" fill="none" stroke-linecap="round"/>
-  <path d="M686 470 C692 540 700 620 716 700" stroke="#2a2129" stroke-width="5" fill="none"/>
-  <!-- brows (raised) -->
-  <path d="M554 482 Q574 468 596 476" stroke="#141014" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <path d="M632 476 Q654 468 674 482" stroke="#141014" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <!-- eyes looking to the side -->
-  <ellipse cx="578" cy="514" rx="20" ry="13" fill="#fff"/><circle cx="568" cy="514" r="10" fill="#1a1012"/><circle cx="565" cy="510" r="3.5" fill="#fff"/>
-  <ellipse cx="652" cy="514" rx="20" ry="13" fill="#fff"/><circle cx="642" cy="514" r="10" fill="#1a1012"/><circle cx="639" cy="510" r="3.5" fill="#fff"/>
-  <path d="M556 505 Q578 494 600 506" stroke="#141014" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M630 506 Q652 494 674 505" stroke="#141014" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <!-- nose + glow -->
-  <path d="M606 532 Q598 556 606 562 Q614 566 624 560" stroke="#47261a" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <ellipse cx="614" cy="540" rx="6" ry="12" fill="#fff" opacity=".35"/>
-  <ellipse cx="560" cy="555" rx="16" ry="9" fill="#fff" opacity=".18"/>
-  <ellipse cx="670" cy="555" rx="16" ry="9" fill="#fff" opacity=".18"/>
-  <!-- pout -->
-  <ellipse cx="604" cy="596" rx="22" ry="17" fill="#8e4c3f"/>
-  <path d="M586 596 Q604 602 622 596" stroke="#4d2219" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="598" cy="588" rx="7" ry="4" fill="#fff" opacity=".35"/>
+  <path d="M512 1024 C512 900 528 852 546 822 Q614 878 694 822 C712 852 730 900 730 1024Z" fill="#141217"/>
+  <path d="M546 822 L554 744 M694 822 L684 744" stroke="#141217" stroke-width="18" stroke-linecap="round"/>
+  <!-- necklace: sparkly heart outline -->
+  <path d="M584 744 Q614 800 646 744" stroke="#e8e8f0" stroke-width="3" fill="none"/>
+  <path d="M614 790 c-4-8-16-6-16 3 0 7 9 12 16 18 7-6 16-11 16-18 0-9-12-11-16-3z" fill="none" stroke="#f6f6ff" stroke-width="4.5"/>
+  <circle cx="602" cy="788" r="2" fill="#fff"/><circle cx="626" cy="788" r="2" fill="#fff"/>
+  <!-- face: fuller, glossy -->
+  <path d="M514 512 C514 440 556 402 612 402 C668 402 710 440 710 512 C710 592 672 640 612 644 C552 640 514 592 514 512Z" fill="#643820"/>
+  <path d="M530 590 C550 626 580 642 612 644 C578 636 548 616 530 590Z" fill="#4e2a17" opacity=".5"/>
+  <!-- glossy highlights -->
+  <ellipse cx="630" cy="446" rx="22" ry="7" fill="#ffd9c4" opacity=".09"/>
+  <path d="M614 512 C611 526 611 536 613 546" stroke="#ffd9c4" stroke-width="5" opacity=".3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="560" cy="566" rx="22" ry="12" fill="#d9544e" opacity=".12"/>
+  <ellipse cx="664" cy="566" rx="20" ry="11" fill="#d9544e" opacity=".12"/>
+  <!-- hair front: side part on the right, swept over to the left -->
+  <path d="M652 404 C596 396 538 416 514 468 C498 506 498 560 504 620 C510 700 494 790 474 880 C508 836 534 760 540 680 C544 622 532 566 534 522 C538 470 574 438 630 430 C640 424 648 414 652 404Z" fill="#141014"/>
+  <path d="M652 404 C694 408 720 446 718 512 L708 508 C704 470 690 444 662 426 C658 418 655 410 652 404Z" fill="#141014"/>
+  <path d="M612 370 C560 370 510 400 500 470 C520 420 570 400 652 404 C700 406 726 440 722 500 C730 420 690 370 612 370Z" fill="#141014"/>
+  <path d="M640 410 C592 408 548 428 530 470" stroke="#45384a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M524 540 C522 600 520 660 506 730" stroke="#3a2e3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M600 378 C640 374 676 382 700 400" stroke="#3a2e3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- brows, gently raised -->
+  <path d="M550 472 Q574 456 600 466" stroke="#141014" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M628 466 Q654 456 680 470" stroke="#141014" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- eyes: almond, looking to the side, lashes -->
+  <path d="M550 508 Q574 484 600 508 Q574 526 550 508Z" fill="#fff"/>
+  <circle cx="563" cy="507" r="12" fill="#2a1610"/><circle cx="562" cy="507" r="6.5" fill="#0c0708"/><circle cx="558" cy="502" r="3.5" fill="#fff"/>
+  <path d="M548 508 Q574 482 602 506" stroke="#0c0708" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M602 506 L611 499" stroke="#0c0708" stroke-width="4" stroke-linecap="round"/>
+  <path d="M628 508 Q654 484 680 508 Q654 526 628 508Z" fill="#fff"/>
+  <circle cx="641" cy="507" r="12" fill="#2a1610"/><circle cx="640" cy="507" r="6.5" fill="#0c0708"/><circle cx="636" cy="502" r="3.5" fill="#fff"/>
+  <path d="M626 506 Q654 482 682 508" stroke="#0c0708" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M682 508 L691 501" stroke="#0c0708" stroke-width="4" stroke-linecap="round"/>
+  <!-- nose: broader -->
+  <path d="M594 556 Q602 568 612 562 Q622 568 632 556" stroke="#3e2014" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <path d="M598 534 Q590 548 594 556 M628 534 Q636 548 632 556" stroke="#4e2a17" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- full kissy pout -->
+  <path d="M580 590 C584 572 598 570 607 580 C616 570 630 572 634 590 C624 598 590 598 580 590Z" fill="#7e3f34"/>
+  <path d="M582 592 C584 618 630 618 632 592 C620 600 594 600 582 592Z" fill="#934d40"/>
+  <path d="M584 592 Q607 600 630 592" stroke="#4a2018" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="604" cy="604" rx="9" ry="4" fill="#fff" opacity=".35"/>
+  <ellipse cx="596" cy="581" rx="5" ry="3" fill="#fff" opacity=".28"/>
 
   <!-- ===== PHONE + PEACE SIGN ===== -->
   <g transform="rotate(4 820 560)">
