@@ -113,15 +113,30 @@
     <circle cx="820" cy="454" r="5" fill="#f4f0d6"/>
     <rect x="812" y="520" width="62" height="70" rx="4" fill="#f3e9a8" transform="rotate(-6 843 555)"/>
   </g>
-  <!-- hand: palm on phone, two fingers up -->
-  <path d="M700 588 C690 520 700 470 712 452 C722 438 742 444 740 462 L734 560 Z" fill="#6a3b22"/>
-  <path d="M736 570 C740 500 760 440 774 420 C784 406 804 414 800 432 L770 580 Z" fill="#6a3b22"/>
-  <path d="M712 452 C718 442 734 442 740 456 L738 468 C730 460 718 460 710 468Z" fill="#fff"/>
-  <path d="M774 420 C782 408 800 410 802 426 L798 440 C792 430 780 430 770 436Z" fill="#fff"/>
-  <path d="M722 640 C740 760 770 900 790 1024 L920 1024 C900 880 850 740 810 640Z" fill="#6a3b22"/>
-  <path d="M760 860 C800 856 850 852 880 846" stroke="#111" stroke-width="16" fill="none" stroke-linecap="round"/>
-  <path d="M764 884 C800 880 846 876 886 870" stroke="#f2f2f2" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <path d="M694 600 C690 570 720 552 770 560 C800 566 816 600 810 640 C804 676 750 690 720 664 C704 650 698 622 694 600Z" fill="#6a3b22"/>
-  <path d="M712 612 Q744 600 780 614" stroke="#4a2817" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M716 636 Q746 626 784 640" stroke="#4a2817" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- arm -->
+  <path d="M748 650 C762 770 776 900 792 1024 L922 1024 C902 880 868 760 830 646Z" fill="#643820"/>
+  <path d="M800 700 C830 800 860 900 880 1000" stroke="#4e2a17" stroke-width="6" fill="none" opacity=".4" stroke-linecap="round"/>
+  <path d="M764 858 C804 852 850 848 882 842" stroke="#111" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M768 884 C804 878 848 874 888 868" stroke="#f2f2f2" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <!-- hand: peace sign, palm towards us -->
+  <g transform="translate(790 664) rotate(-14) scale(1.08)" stroke="#40210f" stroke-width="3.2" stroke-linejoin="round">
+    <!-- index finger, leaning in -->
+    <path d="M-42 -94 C-48 -138 -54 -174 -57 -200 C-59 -220 -28 -226 -24 -206 C-18 -178 -10 -140 -6 -98Z" fill="#643820"/>
+    <!-- middle finger, longer -->
+    <path d="M-8 -98 C-6 -146 -4 -186 2 -216 C6 -234 36 -232 34 -212 C32 -184 28 -140 26 -96Z" fill="#643820"/>
+    <!-- french tips -->
+    <path d="M-56 -198 C-58 -218 -29 -224 -25 -204 C-34 -209 -47 -209 -56 -198Z" fill="#fff" stroke="none"/>
+    <path d="M3 -212 C7 -232 35 -230 34 -210 C25 -215 12 -216 3 -212Z" fill="#fff" stroke="none"/>
+    <path d="M-46 -150 Q-38 -154 -30 -152 M-2 -156 Q8 -158 16 -156" fill="none" stroke="#4e2a17" stroke-width="2.5" opacity=".7"/>
+    <!-- palm -->
+    <path d="M-40 0 C-50 -30 -54 -70 -48 -98 C-30 -106 32 -106 52 -96 C58 -66 54 -30 40 0Z" fill="#643820"/>
+    <!-- ring and little fingers curled into the palm -->
+    <path d="M6 -100 L44 -100 C60 -100 62 -76 46 -76 L8 -76 C-4 -76 -4 -100 6 -100Z" fill="#6f3f24"/>
+    <path d="M14 -76 L46 -76 C60 -76 60 -54 46 -54 L16 -54 C4 -54 4 -76 14 -76Z" fill="#6f3f24"/>
+    <!-- thumb folded across them -->
+    <path d="M-48 -40 C-34 -58 -10 -72 14 -76 C30 -78 34 -60 22 -56 C2 -50 -18 -36 -34 -22Z" fill="#6a3a21"/>
+    <path d="M14 -74 C22 -76 30 -72 30 -64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <!-- creases -->
+    <path d="M-34 -14 Q-10 -26 20 -18" fill="none" stroke="#4e2a17" stroke-width="3" opacity=".55"/>
+  </g>
 </svg>
