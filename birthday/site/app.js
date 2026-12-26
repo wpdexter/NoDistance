@@ -166,7 +166,7 @@ paper("message", "A card for you", "To " + C.her, "Tap to open", C.birthdayMessa
       const petals = Array.from({ length: 16 }, (_, i) => `<ellipse cx="100" cy="32" rx="19" ry="26" transform="rotate(${i * 22.5} 100 98)" fill="${i % 2 ? "#ffc2d9" : k % 2 ? "#ff7fb2" : "#c81a60"}"/>`).join("");
       const more = el("div", { hidden: true }, el("h3", {}, w.title), w.text && el("p", {}, w.text), w.ph.map(shot));
       const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      label.setAttribute("x", 100); label.setAttribute("y", 107); label.setAttribute("text-anchor", "middle"); label.setAttribute("fill", "#4d0a2c"); label.textContent = w.ribbon;
+      label.setAttribute("x", 100); label.setAttribute("y", 107); label.setAttribute("text-anchor", "middle"); label.setAttribute("fill", "#4d0a2c"); label.textContent = w.ribbon; label.style.fontSize = Math.min(25, 122 / w.ribbon.length) + "px";
       const r = svg(`<svg viewBox="0 0 200 270" aria-hidden="true"><path d="M72 140l-30 116 32-14 18 26 22-116z" fill="#e0487f"/><path d="M128 140l30 116-32-14-18 26-22-116z" fill="#c81a60"/><circle cx="100" cy="98" r="68" fill="#ffc2d9"/>${petals}<circle cx="100" cy="98" r="55" fill="#ffb3d0"/><circle cx="100" cy="98" r="49" fill="#fff"/></svg>`);
       r.append(label);
       const b = el("button", { ariaLabel: `Rosette: ${w.ribbon}`, ariaExpanded: "false", onclick: () => { more.hidden = !more.hidden; b.ariaExpanded = String(!more.hidden); if (!more.hidden) { const q = b.getBoundingClientRect(); burst((q.x + q.width / 2) / innerWidth, (q.y + 60) / innerHeight, 40); } } }, r);
