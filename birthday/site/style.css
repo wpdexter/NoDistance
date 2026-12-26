@@ -83,7 +83,7 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 .win div{animation:in .5s both}.win .shot img{margin-top:16px}.win div p{margin-top:8px}
 
 /* pile */
-#pile .table{position:relative;height:clamp(440px,62vw,640px);margin-top:28px;touch-action:pan-y}
+#pile .table{position:relative;height:clamp(440px,68vw,800px);margin-top:28px;touch-action:pan-y}
 .pol{position:absolute;width:clamp(148px,23vw,240px);padding:9px 9px 12px;background:#fff;box-shadow:0 5px 16px #7e0f3d44;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .pol:active{cursor:grabbing}
 .pol img{width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none}
