@@ -41,7 +41,7 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 #hero .in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center;min-height:min(78vh,720px)}
 #hero p{font-size:20px;margin-top:18px}
 #hero figure{margin:0;padding:14px 14px 18px;background:#fff;rotate:2deg;box-shadow:0 12px 0 #d9477f66}
-#hero figure img{width:100%;max-height:66vh;aspect-ratio:4/5;object-fit:cover}
+#hero figure img{width:100%;max-height:66vh;aspect-ratio:4/5;object-fit:cover;object-position:50% 12%}
 
 /* cake */
 #cake svg{display:block;width:min(100%,560px);margin:12px auto 0;overflow:visible}
