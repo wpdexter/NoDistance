@@ -1,2 +1,8 @@
 supabase/cron.local.sql
 .DS_Store
+
+# Birthday site: photos stay off GitHub (this repo is public)
+birthday/site/photos/
+birthday/site/photos.js
+birthday/site/*.mp3
+birthday/site/*.m4a

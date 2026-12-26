@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Photo tool</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#4d0a2c;font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:14px 4vw;background:#ff7fb2}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0}main{padding:20px 4vw 80px;display:grid;gap:18px}
+button,.add{font:700 16px system-ui;min-height:44px;padding:10px 20px;border:0;border-radius:99px;background:#c81a60;color:#fff;cursor:pointer;display:inline-block}
+button:disabled{opacity:.5}section{padding:16px;border-radius:14px;background:#ffeaf2}section.over{outline:3px dashed #c81a60}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between}.add input{position:absolute;opacity:0;width:1px}
+.add:focus-within{outline:3px solid #4d0a2c}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.g:not(:empty){margin-top:14px}
+figure{margin:0;padding:8px;background:#fff;border-radius:10px}figure img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+input[type=text],select{width:100%;font:16px system-ui;padding:8px;margin-top:6px;border:1px solid #d9477f;border-radius:6px;background:#fff;color:inherit}
+figure div{display:flex;gap:4px;margin-top:6px}figure button{flex:1;padding:4px;font-size:14px;background:#ffdce9;color:#4d0a2c}#msg{white-space:pre-line}
+</style></head><body>
+<header><h1>Photo tool</h1><button id="save" disabled>Download photos</button></header>
+<main><p>Drop photos into the place you want them, add captions if you like, then press Download photos. Unzip the download and move <b>photos.js</b> and the <b>photos</b> folder into the <b>site</b> folder. Your photos never leave this laptop: they are shrunk for phones and their location data is removed.</p><p id="msg" role="status"></p><div id="bins" style="display:grid;gap:18px"></div></main>
+<script src="site/content.js"></script><script src="site/photos.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s), C = window.CONTENT, clean = (s) => String(s || "").replace(/^\s*TODO:?\s*/i, "");
+const bins = [["cover", "Big photo at the top (one)"], ...C.moments.map((m, i) => [m.id, `Moment ${i + 1}: ${clean(m.title)}`]), ...C.wins.map((w, i) => [w.id, `Achievement ${i + 1}: ${clean(w.title)}`]), ["pile", "Photo pile: everything else, as many as you like"]];
+const data = Object.fromEntries(bins.map(([id]) => [id, []]));
+for (const [id, list] of Object.entries(window.PHOTOS || {})) (data[id] || data.pile).push(...list.map((p) => ({ ...p, url: "site/" + p.src })));
+let dirty = false;
+const say = (t) => ($("#msg").textContent = t);
+const shrink = (file) => new Promise((ok, no) => {
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onerror = () => { URL.revokeObjectURL(url); no(); };
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.toBlob((b) => (b ? ok(b) : no()), "image/jpeg", .82);
+  };
+  im.src = url;
+});
+const add = async (id, files) => {
+  const list = [...files], bad = [];
+  for (const [i, f] of list.entries()) {
+    say(`Getting photo ${i + 1} of ${list.length} ready`);
+    try { const blob = await shrink(f); data[id].push({ blob, url: URL.createObjectURL(blob), caption: "" }); dirty = true; } catch { bad.push(f.name); }
+  }
+  say(bad.length ? `Couldn't read: ${bad.join(", ")}\niPhone HEIC photos open in Safari on a Mac. Anywhere else, save them as JPG first.` : "");
+  draw();
+};
+const mk = (t, p, ...k) => { const n = Object.assign(document.createElement(t), p); n.append(...k); return n; };
+const draw = () => {
+  $("#save").disabled = !Object.values(data).some((l) => l.length);
+  $("#bins").replaceChildren(...bins.map(([id, name]) => {
+    const inp = mk("input", { type: "file", multiple: true, accept: "image/*,.heic", onchange: () => add(id, inp.files) });
+    const s = mk("section", {}, mk("div", { className: "top" }, mk("h2", {}, name), mk("label", { className: "add" }, "Add photos", inp)),
+      mk("div", { className: "g" }, ...data[id].map((p, i) => mk("figure", {}, mk("img", { src: p.url, alt: "" }),
+        mk("input", { type: "text", placeholder: "Caption", ariaLabel: "Caption", value: p.caption || "", oninput: (e) => { p.caption = e.target.value; dirty = true; } }),
+        mk("select", { ariaLabel: "Move to", onchange: (e) => { data[id].splice(i, 1); data[e.target.value].push(p); dirty = true; draw(); } }, ...bins.map(([b, n]) => mk("option", { value: b, selected: b === id }, n))),
+        mk("div", {}, mk("button", { disabled: !i, onclick: () => { data[id].splice(i - 1, 0, ...data[id].splice(i, 1)); dirty = true; draw(); } }, "Earlier"), mk("button", { onclick: () => { data[id].splice(i, 1); dirty = true; draw(); } }, "Remove"))))));
+    s.ondragover = (e) => { e.preventDefault(); s.classList.add("over"); }; s.ondragleave = () => s.classList.remove("over");
+    s.ondrop = (e) => { e.preventDefault(); s.classList.remove("over"); add(id, e.dataTransfer.files); };
+    return s;
+  }));
+};
+// A plain, uncompressed zip (JPEGs are already compressed).
+const T = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc = (b) => { let c = ~0; for (const x of b) c = T[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+const zip = (files) => {
+  const parts = [], dir = []; let off = 0;
+  for (const [name, b] of files) {
+    const n = new TextEncoder().encode(name), h = new DataView(new ArrayBuffer(26));
+    [20, 0, 0, 0, 0x5a21].forEach((v, i) => h.setUint16(i * 2, v, true));
+    h.setUint32(10, crc(b), true); h.setUint32(14, b.length, true); h.setUint32(18, b.length, true); h.setUint16(22, n.length, true);
+    parts.push(Uint8Array.of(80, 75, 3, 4), h.buffer, n, b);
+    const t = new DataView(new ArrayBuffer(14)); t.setUint32(10, off, true);
+    dir.push(Uint8Array.of(80, 75, 1, 2, 20, 0), h.buffer, t.buffer, n); off += 30 + n.length + b.length;
+  }
+  const size = dir.reduce((a, d) => a + d.byteLength, 0), e = new DataView(new ArrayBuffer(18));
+  e.setUint16(4, files.length, true); e.setUint16(6, files.length, true); e.setUint32(8, size, true); e.setUint32(12, off, true);
+  return new Blob([...parts, ...dir, Uint8Array.of(80, 75, 5, 6), e.buffer], { type: "application/zip" });
+};
+$("#save").onclick = async () => {
+  const out = {}, files = [], used = new Set(Object.values(data).flat().map((p) => p.src));
+  let n = 0;
+  for (const [id, list] of Object.entries(data)) if (list.length) {
+    out[id] = [];
+    for (const p of list) {
+      if (p.blob && !p.src) { do p.src = `photos/${String(++n).padStart(3, "0")}.jpg`; while (used.has(p.src)); used.add(p.src); }
+      if (p.blob) files.push([p.src, new Uint8Array(await p.blob.arrayBuffer())]);
+      out[id].push({ src: p.src, caption: p.caption || "" });
+    }
+  }
+  files.push(["photos.js", new TextEncoder().encode("window.PHOTOS = " + JSON.stringify(out, null, 1) + ";\n")]);
+  const a = mk("a", { href: URL.createObjectURL(zip(files)), download: "jamima-photos.zip" }); a.click(); dirty = false;
+  say("Downloaded. Unzip it, then move photos.js and the photos folder into the site folder. If you add more later, merge the folders rather than replacing.");
+};
+onbeforeunload = (e) => { if (dirty) e.preventDefault(); };
+draw();
+}
+</script></body></html>
