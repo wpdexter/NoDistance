@@ -74,7 +74,7 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 .shot img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--blush)}
 
 /* wins */
-.wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:36px 28px;margin-top:40px}
+.wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:36px 28px;margin-top:40px}
 .win{display:grid;justify-items:center;align-content:start;gap:16px;text-align:center}
 .win>button{border:0;background:none;padding:0;width:190px;transition:transform .3s}.win>button:hover{transform:rotate(-5deg) scale(1.04)}
 .win text{font:400 25px Yeseva,serif}.win svg{display:block;width:100%}
