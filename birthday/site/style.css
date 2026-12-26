@@ -117,7 +117,15 @@ dialog div{display:flex;gap:8px}dialog button{padding-inline:18px}
 #draft{position:fixed;left:12px;bottom:12px;z-index:25;max-width:min(360px,calc(100vw - 24px));max-height:50vh;overflow:auto;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px}
 #draft summary{cursor:pointer;min-height:28px;font-weight:700}#draft ul{padding-left:18px}
 
-#letter .sheet{background:var(--blush)}
+.band:not(.blush,.pink) .sheet{background:var(--blush)}
+/* the jewellery motif */
+.night{--b:#4d0a2c;color:#fff}.night :focus-visible{outline-color:#fff}
+.jewel{position:relative;display:block;width:min(86%,400px);margin:26px auto 0;padding:0;border:0;background:none;color:#fff}
+.jewel svg{display:block;width:100%}
+.jewel span{position:absolute;inset:47% 20% auto;height:24%;display:grid;place-items:center;font:clamp(32px,9vw,44px)/1.05 Caveat,cursive}
+.stone{opacity:.3}.lit .stone{animation:lit .5s calc(var(--i)*26ms) both}
+@keyframes lit{50%{opacity:1;filter:brightness(1.6)}to{opacity:1}}
+.night div p{font-size:19px;margin-top:14px;animation:in .7s both}
 @media(max-width:700px){
   #pile .table{height:560px}
   #hero .in,.moment,#jar .in{grid-template-columns:minmax(0,1fr)}
@@ -125,4 +133,4 @@ dialog div{display:flex;gap:8px}dialog button{padding-inline:18px}
   .moment:nth-of-type(even) .shots{order:0}
   #jar .pull{margin:auto}.match{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.lit .stone{opacity:1}*,::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}

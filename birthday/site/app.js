@@ -296,6 +296,25 @@ if (pileList.length) { // draggable pile
   }
 }
 
+if (C.motif && !isTodo(C.motif.title)) { // a piece of jewellery that lights up, stone by stone, around a message
+  const M = C.motif, s = band("motif", M.title, "", true); shade--;
+  s.parentNode.className = "band night";
+  const heart = "M200 250C170 190 60 180 50 290C42 390 140 450 200 510C260 450 358 390 350 290C340 180 230 190 200 250z";
+  const front = "M200 165C140 215 150 290 200 290", eight = front + "C250 290 260 215 200 165C150 120 150 70 200 70C250 70 250 120 200 165";
+  const gold = (d) => `<path d="${d}" fill="none" stroke="#a8573f" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#eeb08f" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffe6d6" stroke-width="3" stroke-linecap="round" transform="translate(-2 -2)"/>`;
+  const stone = (x, y, r, i) => `<g class="stone" style="--i:${i}"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#b98fa3" stroke-width="1.5"/><path d="M${x - r * .6} ${y}L${x} ${y - r * .6}L${x + r * .6} ${y}L${x} ${y + r * .6}z" fill="#ffdce9" stroke="#d9b3c4"/></g>`;
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "path"); line.setAttribute("d", heart);
+  const len = line.getTotalLength(), n = Math.round(len / 17.5);
+  const stones = Array.from({ length: n }, (_, i) => { const p = line.getPointAtLength(i * len / n); return stone(p.x, p.y, 9, i); }).join("");
+  const art = svg(`<svg viewBox="0 0 400 580" aria-hidden="true">${gold("M200 0V44")}${gold("M200 522V580")}${gold(eight)}${stones}${gold(front)}${stone(200, 58, 19, 0)}</svg>`);
+  const inside = el("span", {}, "Tap the heart"), text = el("div", { hidden: true }, M.message.map((t) => el("p", {}, t)));
+  const b = el("button", { className: "jewel", onclick: () => {
+    if (b.classList.contains("lit")) return;
+    b.classList.add("lit"); setTimeout(() => { inside.textContent = M.inside; text.hidden = false; const r = b.getBoundingClientRect(); burst(.5, (r.y + r.height * .6) / innerHeight, 90); }, calm ? 0 : 1700);
+  } }, art, inside);
+  s.append(b, el("div", { role: "status" }, text));
+}
+
 paper("letter", "One last thing", "A letter, from me", "Tap to open", C.letter, C.signOff, "The letter");
 
 { // ending

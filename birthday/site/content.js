@@ -68,6 +68,9 @@ window.CONTENT = {
   // SCRATCH CARD: a real present, a plan or a promise.
   scratch: "TODO: What she's won, like dinner on Saturday, a trip, or a promise",
 
+  // Optional: an infinity-and-heart piece of jewellery that lights up around a message. TODO in the title hides it.
+  motif: { title: "TODO: What the symbol means to you both", inside: "Always", message: ["TODO: The story behind it."] },
+
   // THE LETTER: the heartfelt one, saved for the end. One line per paragraph, as many as you like.
   letter: [
     "TODO: Say how it felt when you first met her, or the moment you knew.",
