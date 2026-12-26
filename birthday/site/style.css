@@ -73,6 +73,8 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 .shots:has(.shot+.shot) .shot{flex-basis:86%}
 .shot img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--blush)}
 
+.shot video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 8%;border-radius:10px;pointer-events:none}
+.shot.wide img{aspect-ratio:16/9}.shot{align-self:center}
 /* wins */
 .wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:36px 28px;margin-top:40px}
 .win{display:grid;justify-items:center;align-content:start;gap:16px;text-align:center}
@@ -110,7 +112,7 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:point
 
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:16px;background:#4d0a2cf2;color:#fff;text-align:center}
 dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:12px;justify-items:center}
-dialog img{height:100%;max-width:100%;object-fit:contain}dialog p{font:26px/1.2 Caveat,cursive}
+dialog img,dialog video{height:100%;max-width:100%;object-fit:contain}dialog p{font:26px/1.2 Caveat,cursive}
 dialog div{display:flex;gap:8px}dialog button{padding-inline:18px}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
 #music{position:fixed;right:14px;bottom:14px;z-index:9}

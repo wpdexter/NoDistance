@@ -42,14 +42,19 @@ const box = $("#box");
 let set = [], at = 0;
 const showPhoto = () => {
   const p = set[at], i = $("img", box);
+  const v = $("video", box);
+  v.pause(); i.hidden = !!p.video; v.hidden = !p.video;
+  if (p.video) { v.src = p.video; v.play().catch(() => {}); } else v.removeAttribute("src");
   i.src = p.src; i.alt = p.caption || "Photo"; $("p", box).textContent = p.caption || "";
   box.querySelectorAll("[data-d='-1'],[data-d='1']").forEach((b) => (b.hidden = set.length < 2));
 };
 const step = (d) => { at = (at + d + set.length) % set.length; showPhoto(); };
 const view = (list, i) => { set = list; at = i; showPhoto(); box.showModal(); };
 box.onclick = (e) => { const d = e.target.dataset?.d; if (d === "0" || e.target === box) box.close(); else if (d) step(+d); };
+box.onclose = () => $("video", box).pause();
 box.onkeydown = (e) => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); };
-const shot = (p, i, list) => el("button", { className: "shot", ariaLabel: "Open photo" + (p.caption ? ": " + p.caption : ""), onclick: () => view(list, i) }, pic(p));
+const clip = (p) => { const v = el("video", { muted: true, loop: true, autoplay: !calm, playsInline: true, poster: p.src, src: p.video }); v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); return v; };
+const shot = (p, i, list) => el("button", { className: p.wide ? "shot wide" : "shot", ariaLabel: "Open photo" + (p.caption ? ": " + p.caption : ""), onclick: () => view(list, i) }, p.video ? clip(p) : pic(p));
 
 /* ---------- confetti ---------- */
 const fx = $("#fx"), g = fx.getContext("2d");
@@ -210,7 +215,7 @@ if (pileList.length) { // draggable pile
 }
 
 { // matching pairs, made from the photos already added
-  const real = Object.entries(P).flatMap(([, v]) => v), pool = shuffle(real.length >= 3 ? real : DRAFT ? pileList : []);
+  const real = Object.entries(P).flatMap(([, v]) => v).filter((p) => !p.drawn), pool = shuffle(real.length >= 3 ? real : DRAFT ? pileList : []);
   if (pool.length >= 3) {
     const s = band("match", "Find the pairs", "Two of each photo are hiding here.", true);
     const grid = el("div", { className: "match" }), msg = el("p", { className: "say", role: "status" });

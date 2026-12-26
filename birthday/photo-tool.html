@@ -84,7 +84,7 @@ $("#save").onclick = async () => {
     for (const p of list) {
       if (p.blob && !p.src) { do p.src = `photos/${String(++n).padStart(3, "0")}.jpg`; while (used.has(p.src)); used.add(p.src); }
       if (p.blob) files.push([p.src, new Uint8Array(await p.blob.arrayBuffer())]);
-      out[id].push({ src: p.src, caption: p.caption || "" });
+      const { blob, url, ...keep } = p; out[id].push({ ...keep, caption: p.caption || "" });
     }
   }
   files.push(["photos.js", new TextEncoder().encode("window.PHOTOS = " + JSON.stringify(out, null, 1) + ";\n")]);
